@@ -147,8 +147,15 @@ try {
     'Final printed line has not received its own paper feed');
   assert.ok(final.lift - found.tools.lift >= finalFeed-1,
     'The last line did not move upward after printing');
-  assert.ok(found.tools.paperTop - final.paperTop >= finalFeed-2,
-    'The paper did not physically move above the platen after the last line');
+  // The final lift updates the CSS variable before the 180ms transform transition
+  // has painted its last frame. Observe the settled rendered position, not
+  // an animation intermediate frame (which flakes on loaded CI runners).
+  await sleep(300);
+  const settled=await inspect();
+  assert.ok(settled.cursorHidden,'Typing should remain completed after the final transition');
+  assert.ok(Math.abs(settled.lift-final.lift)<1,'Paper lift changed after typing stopped');
+  assert.ok(found.tools.paperTop - settled.paperTop >= finalFeed-2,
+    'The paper did not physically move above the platen after the final CSS transition');
   console.log('MOBILE PAPER FEED PASS — newline: '+found.second.lift.toFixed(1)+
     'px, process: '+found.process.lift.toFixed(1)+
     'px, tools typing: '+found.tools.lift.toFixed(1)+
