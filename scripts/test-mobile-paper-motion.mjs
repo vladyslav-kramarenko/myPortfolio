@@ -35,16 +35,17 @@ const chromeDir = await mkdtemp(join(tmpdir(),'paper-motion-'));
 const browser = spawn(chromePath, [
   '--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage',
   '--no-first-run','--disable-extensions','--remote-allow-origins=*',
-  '--remote-debugging-port=9227','--user-data-dir='+chromeDir,'about:blank'
+  '--remote-debugging-port=0','--user-data-dir='+chromeDir,'about:blank'
 ], {stdio:'ignore'});
 
 let ws;
 try {
   let pageSocket;
-  for (let attempt=0;attempt<100;attempt++) {
+  for (let attempt=0;attempt<250;attempt++) {
     if (browser.exitCode !== null) throw Error('Chrome exited with '+browser.exitCode);
     try {
-      const response = await fetch('http://127.0.0.1:9227/json');
+      const port = (await readFile(join(chromeDir, 'DevToolsActivePort'), 'utf8')).split('\n')[0];
+      const response = await fetch(`http://127.0.0.1:${port}/json`);
       const targets = await response.json();
       pageSocket = targets.find(t => t.type === 'page')?.webSocketDebuggerUrl;
       if (pageSocket) break;
