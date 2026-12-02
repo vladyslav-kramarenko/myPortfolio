@@ -34,7 +34,7 @@ const captureWithCDP=async(url,file)=>{
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const userDir=await mkdtemp(join(tmpdir(),'screenshots-cdp-'));
  const child=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage',
- '--no-first-run','--disable-extensions','--remote-allow-origins=*',
+ '--no-first-run','--disable-extensions','--disable-background-networking','--remote-allow-origins=*',
  '--remote-debugging-port=9327','--user-data-dir='+userDir,'about:blank'],{stdio:'ignore'});
  let ws;
  try{
@@ -58,15 +58,18 @@ const captureWithCDP=async(url,file)=>{
   });
   const cmd=(method,params={})=>new Promise((resolve,reject)=>{
    const id=++seq;
-   const timeout=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout '+method));},12000);
+   const timeout=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout '+method));},30000);
    pending.set(id,{resolve:result=>{clearTimeout(timeout);resolve(result)},reject:e=>{clearTimeout(timeout);reject(e)}});
    ws.send(JSON.stringify({id,method,params}));
   });
   await cmd('Page.enable');
-  await cmd('Emulation.setDeviceMetricsOverride',{width:1280,height:850,deviceScaleFactor:1,mobile:false});
+  // This is a static overview page. Disable scripts before navigation to avoid
+  // long-running math/animation work blocking the compositor on hosted runners.
+  await cmd('Emulation.setScriptExecutionDisabled',{value:true});
+  await cmd('Emulation.setDeviceMetricsOverride',{width:1050,height:1536,deviceScaleFactor:1,mobile:false});
   await cmd('Page.navigate',{url});
-  await sleep(4500);
-  const result=await cmd('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+  await sleep(1700);
+  const result=await cmd('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,fromSurface:false});
   await writeFile(file,Buffer.from(result.data,'base64'));
  }finally{
   ws?.close();child.kill('SIGKILL');await rm(userDir,{recursive:true,force:true});
