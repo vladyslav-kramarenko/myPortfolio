@@ -25,6 +25,50 @@ const capture=(url,file)=>new Promise((resolve,reject)=>{
  child.on('error',reject);
  child.on('exit',code=>{clearTimeout(timeout);code===0?resolve():reject(Error('Chrome '+code+': '+err.slice(-600)))});
 });
+// Numerical Methods can hold browser network connections open indefinitely.
+// CDP can capture the rendered viewport without waiting for Chrome's page-load exit.
+const captureWithCDP=async(url,file)=>{
+ const {mkdtemp,rm,writeFile}=await import('node:fs/promises');
+ const {tmpdir}=await import('node:os');
+ const {join}=await import('node:path');
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ const userDir=await mkdtemp(join(tmpdir(),'screenshots-cdp-'));
+ const child=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage',
+ '--no-first-run','--disable-extensions','--remote-allow-origins=*',
+ '--remote-debugging-port=9327','--user-data-dir='+userDir,'about:blank'],{stdio:'ignore'});
+ let ws;
+ try{
+  let endpoint;
+  for(let i=0;i<100;i++){
+   if(child.exitCode!==null)throw Error('CDP Chrome exited '+child.exitCode);
+   try{
+    const targets=await (await fetch('http://127.0.0.1:9327/json')).json();
+    endpoint=targets.find(x=>x.type==='page')?.webSocketDebuggerUrl;
+    if(endpoint)break;
+   }catch{}
+   await sleep(100);
+  }
+  assert.ok(endpoint,'CDP endpoint unavailable');
+  ws=new WebSocket(endpoint);
+  await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true})});
+  let seq=0;const pending=new Map();
+  ws.addEventListener('message',ev=>{
+   const msg=JSON.parse(ev.data),wait=pending.get(msg.id);if(!wait)return;
+   pending.delete(msg.id);msg.error?wait.reject(Error(JSON.stringify(msg.error))):wait.resolve(msg.result);
+  });
+  const cmd=(method,params={})=>new Promise((resolve,reject)=>{
+   const id=++seq;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));
+  });
+  await cmd('Page.enable');
+  await cmd('Emulation.setDeviceMetricsOverride',{width:1280,height:850,deviceScaleFactor:1,mobile:false});
+  await cmd('Page.navigate',{url});
+  await sleep(4500);
+  const result=await cmd('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+  await writeFile(file,Buffer.from(result.data,'base64'));
+ }finally{
+  ws?.close();child.kill('SIGKILL');await rm(userDir,{recursive:true,force:true});
+ }
+};
 let failed=[];
 for(const {slug,url} of sources){
  try{
@@ -32,7 +76,11 @@ for(const {slug,url} of sources){
   assert.equal(head.status,200,url+' HTTP '+head.status);
   assert.match(head.headers.get('content-type')||'',/text\/html/i,url+' not HTML');
   const file=out+'/'+slug+'.png';
-  await capture(url,file);
+  if(slug==='numerical-methods'){
+    await captureWithCDP(url,file);
+  } else {
+    await capture(url,file);
+  }
   const {size}=await stat(file);
   assert.ok(size>18000&&size<4000000,slug+' unexpected screenshot size '+size);
   console.log('CURRENT SCREENSHOT '+slug+' '+url+' '+size+' bytes');
