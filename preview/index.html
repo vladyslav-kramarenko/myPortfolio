@@ -870,6 +870,10 @@
       .glimpse-item strong{color:#263e43}
       #skills .skill-card{background:rgba(255,255,255,.56)}
     }
+    /* Screenshots from currently deployed public apps; not mockups. */
+    .featured-grid .project-art.art-live{padding:0}
+    .featured-grid .project-art.art-live .visual-label{position:absolute;top:18px;left:20px;z-index:3;color:#d3f8f1;background:rgba(10,31,34,.75);padding:7px 10px;border-radius:5px}
+    .featured-grid .live-project-img{width:100%;height:100%;display:block;object-fit:cover;object-position:center}
   </style>
 <link rel="stylesheet" href="/desk-theme.css">
 <script defer src="/analytics.js"></script>
@@ -1033,16 +1037,7 @@ into working systems.</span>
             </div>
           </article>
           <article class="project-card" data-project-id="leo-racer">
-            <div class="project-art art-leo" role="img" aria-label="Stylized illustration of a winding driving track, representing the Leo Racer browser game">
-              <span class="visual-label">ILLUSTRATION · PLAY / EXPLORE</span>
-              <svg class="leo-track" viewBox="0 0 500 230" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
-                <path d="M-30 185 C90 185 58 58 198 83 S330 200 530 54" fill="none" stroke="rgba(120,234,217,.13)" stroke-width="80" stroke-linecap="round"/>
-                <path d="M-30 185 C90 185 58 58 198 83 S330 200 530 54" fill="none" stroke="#5dc5b8" stroke-width="48" stroke-linecap="round"/>
-                <path d="M-30 185 C90 185 58 58 198 83 S330 200 530 54" fill="none" stroke="#1a3c40" stroke-width="35" stroke-linecap="round"/>
-                <path d="M-30 185 C90 185 58 58 198 83 S330 200 530 54" fill="none" stroke="#e6d7a6" stroke-width="2.5" stroke-dasharray="13 14"/>
-                <g transform="translate(210,100) rotate(15)"><rect x="-29" y="-16" width="58" height="32" rx="9" fill="#d88b65" stroke="#ffe3a8" stroke-width="2"/><rect x="-9" y="-11" width="22" height="22" rx="5" fill="#315c63"/><circle cx="-14" cy="-17" r="7" fill="#172a2e"/><circle cx="16" cy="-17" r="7" fill="#172a2e"/><circle cx="-14" cy="17" r="7" fill="#172a2e"/><circle cx="16" cy="17" r="7" fill="#172a2e"/></g>
-              </svg>
-            </div>
+            <div class="project-art art-leo art-live" role="img" aria-label="Current public Leo Racer game screenshot"><span class="visual-label">LIVE APP SCREENSHOT</span><img class="live-project-img" src="/media/screenshots/leo-racer.png" alt="" loading="lazy" decoding="async"></div>
             <div class="project-details"><div class="project-type">Independent · Browser game</div>
               <h3>Leo Racer</h3><p>Privacy-first 3D driving game for young children, with steering wheel, touch and keyboard controls.</p>
               <div class="project-stack"><span>TypeScript</span><span>Three.js</span><span>Cloudflare</span></div>
@@ -1067,8 +1062,8 @@ into working systems.</span>
       <section class="project-glimpse" aria-label="More projects to explore">
         <div class="glimpse-heading"><span>ALSO ON MY WORKBENCH</span><a href="/portfolio">Project library ↗</a></div>
         <div class="glimpse-grid">
-          <a class="glimpse-item" href="/projects/numerical-methods"><img src="/assets/img/portfolio/cmvi.webp" alt="Screenshot of an earlier numerical methods project" loading="lazy" width="320" height="190"><span><strong>Numerical Methods</strong><small>Math made interactive ↗</small></span></a>
-          <a class="glimpse-item" href="/projects/lagrange-interpolation"><img src="/assets/img/portfolio/lagrange.webp" alt="Screenshot of the original Lagrange interpolation project" loading="lazy" width="320" height="190"><span><strong>Lagrange Interpolation</strong><small>Explore the formula ↗</small></span></a>
+          <a class="glimpse-item" href="/projects/numerical-methods"><img src="/assets/img/portfolio/cmvi.webp" alt="Historical numerical methods application screenshot; not the current site" loading="lazy" width="320" height="190"><span><strong>Numerical Methods</strong><small>Math made interactive ↗</small></span></a>
+          <a class="glimpse-item" href="/projects/lagrange-interpolation"><img src="/media/screenshots/lagrange.png" alt="Current public Lagrange interpolation website screenshot" loading="lazy" width="320" height="190"><span><strong>Lagrange Interpolation</strong><small>Explore the formula ↗</small></span></a>
           <a class="glimpse-item" href="/portfolio"><img src="/assets/img/portfolio/ecofuel_plus/ecofuel_pc_black-min.png" alt="Ecofuel Plus website screenshot" loading="lazy" width="320" height="190"><span><strong>Web &amp; experiments</strong><small>See more projects ↗</small></span></a>
         </div>
       </section>
@@ -1315,7 +1310,7 @@ into working systems.</span>
       function projectVisual(id) {
         if (id === 'proj-006') return `<div class="project-art art-rag" role="img" aria-label="Concept diagram of a question, document retrieval and a grounded answer"><span class="visual-label">RETRIEVE / RESPOND</span><div class="rag-flow"><span>Question</span><b>→</b><span>Documents</span><b>→</b><span>Answer</span></div><div class="rag-document-lines" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
         if (id === 'proj-001') return `<div class="project-art art-data" role="img" aria-label="Illustrative overview of named components, not a production architecture diagram"><span class="visual-label">HIGH-LEVEL WORKFLOW · ILLUSTRATIVE</span><div class="pipeline-flow"><span>ServiceMinder</span><b>→</b><span>BigQuery</span><b>→</b><span>Looker</span></div><div class="pipeline-chart" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>`;
-        if (id === 'leo-racer') return `<div class="project-art art-leo" role="img" aria-label="Stylized driving-track illustration"><span class="visual-label">ILLUSTRATION · PLAY / EXPLORE</span><svg class="leo-track" viewBox="0 0 500 230" aria-hidden="true"><path d="M-30 185 C90 185 58 58 198 83 S330 200 530 54" fill="none" stroke="#5dc5b8" stroke-width="48" stroke-linecap="round"/><path d="M-30 185 C90 185 58 58 198 83 S330 200 530 54" fill="none" stroke="#1a3c40" stroke-width="35" stroke-linecap="round"/><path d="M-30 185 C90 185 58 58 198 83 S330 200 530 54" fill="none" stroke="#e6d7a6" stroke-width="2.5" stroke-dasharray="13 14"/><g transform="translate(210,100) rotate(15)"><rect x="-29" y="-16" width="58" height="32" rx="9" fill="#d88b65" stroke="#ffe3a8" stroke-width="2"/><rect x="-9" y="-11" width="22" height="22" rx="5" fill="#315c63"/><circle cx="-14" cy="-17" r="7" fill="#172a2e"/><circle cx="16" cy="-17" r="7" fill="#172a2e"/><circle cx="-14" cy="17" r="7" fill="#172a2e"/><circle cx="16" cy="17" r="7" fill="#172a2e"/></g></svg></div>`;
+        if (id === 'leo-racer') return `<div class="project-art art-leo art-live" role="img" aria-label="Current public Leo Racer game screenshot"><span class="visual-label">LIVE APP SCREENSHOT</span><img class="live-project-img" src="/media/screenshots/leo-racer.png" alt="" loading="lazy" decoding="async"></div>`;
         return `<div class="project-art art-generic" role="img" aria-label="Abstract technical system diagram"><span class="visual-label">BUILD / CONNECT</span><div class="pipeline-flow"><span>Input</span><b>→</b><span>System</span><b>→</b><span>Output</span></div></div>`;
       }
       function renderFeatured(ids) {

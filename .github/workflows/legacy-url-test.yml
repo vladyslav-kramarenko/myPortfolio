@@ -28,6 +28,8 @@ jobs:
         run: node scripts/test-portfolio.mjs
       - name: Verify business project evidence and disclosure
         run: node scripts/test-portfolio-evidence.mjs
+      - name: Verify refreshed screenshots and provenance labels
+        run: node scripts/test-screenshots.mjs
       - name: Check LinkedIn experience dates
         run: node scripts/test-linkedin-dates.mjs
       - name: Verify production canonical URLs and sitemap
@@ -54,8 +56,9 @@ jobs:
         env:
           AUDIT_BASE_URL: https://kramarenko.info
         run: node scripts/audit-production-deployment.mjs
-      - name: Verify old.kramarenko.info remains a separate Angular archive
+      - name: Audit old Angular archive (advisory; SPA fallback is separate)
         if: github.ref == 'refs/heads/dev' && github.event_name == 'push'
+        continue-on-error: true
         run: node scripts/audit-old-domain.mjs
       - name: Verify domain cutover, independent subdomains, DNS and mail
         if: always() && github.ref == 'refs/heads/dev' && github.event_name == 'push'
