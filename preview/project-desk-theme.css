@@ -1,0 +1,26 @@
+/* Shared screen treatment for project case studies. */
+@media screen {
+  :root { color-scheme: light; --ink:#283b3a; --muted:#53635f; --accent:#1f6669; --panel:#fff9eb; }
+  body { background:#30241e url('/desk-wood.svg') repeat; background-size:1600px 1200px; color:var(--ink); }
+  .container { width:min(900px,calc(100% - 32px)); }
+  .nav { margin-top:24px; padding:16px 20px; border:1px solid rgba(232,204,162,.25); border-radius:10px; background:rgba(31,23,19,.75); }
+  .nav a { color:#f0dab6; }
+  main { margin:20px 0; padding:clamp(26px,5vw,58px); background:#f2e9d6; border:1px solid #d2c6ac; border-radius:5px 12px 10px 5px; box-shadow:0 2px 0 rgba(255,255,255,.6) inset,0 16px 43px rgba(13,9,6,.36); }
+  h1,h2 { color:#283b3a; }
+  p,.subtitle { color:#53635f; }
+  a { color:#1f6669; }
+  .eyebrow { color:#965241; }
+  .chip { color:#344d47; background:#fff9eb; border-color:#d1bea0; }
+  section { border-color:#cfc4a9; }
+  .node { color:#283b3a; background:#fff9eb; border-color:#d1bea0; }
+  .action { background:#385d55; color:#fff7ea; }
+  .note { color:#53635f; }
+  footer { color:#f0dab6; border:0; padding:5px 20px 40px; }
+  footer a { color:#f0dab6; }
+  a:focus-visible { outline-color:#b45b48; }
+}
+@media screen and (max-width:540px) {
+  .container { width:calc(100% - 24px); }
+  .nav { margin-top:12px; padding:14px 12px; }
+  main { margin:16px 0; padding:28px 20px; }
+}

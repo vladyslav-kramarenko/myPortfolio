@@ -80,6 +80,30 @@ li{padding:1px 0}
   .tag{color:#e2f0ee;border-color:#3d565b;background:#22373b}
   .small{color:#b4c8c7}
 }
+
+/* Match the portfolio's desk-and-paper treatment on screen; printing stays plain. */
+@media screen {
+  :root { color-scheme: light; --ink:#283b3a; --line:#cfc4a9; --muted:#53635f; }
+  body { background:#30241e url('/desk-wood.svg') repeat; background-size:1600px 1200px; color:var(--ink); }
+  .wrap { max-width:920px; margin:24px auto 48px; }
+  .toolbar { padding:14px 18px; border:1px solid rgba(232,204,162,.25); border-radius:10px; background:rgba(31,23,19,.75); }
+  .toolbar a { color:#f0dab6; }
+  .print { background:#e6c493; color:#2d241d; }
+  .print:hover,.print:focus-visible { background:#f2d8b0; }
+  .resume { background:#f2e9d6; color:#283b3a; border:1px solid #d2c6ac; border-radius:5px 12px 10px 5px; box-shadow:0 2px 0 rgba(255,255,255,.6) inset,0 16px 43px rgba(13,9,6,.36); }
+  .resume a { color:#1f6669; }
+  .subtitle { color:#965241; }
+  .org,.small { color:#53635f; }
+  .job { border-bottom-color:#d8cdb8; }
+  .tag { color:#344d47; background:#fff9eb; border-color:#d1bea0; }
+  a:focus-visible,button:focus-visible { outline-color:#b45b48; }
+}
+@media screen and (max-width:600px) {
+  .wrap { padding:0 12px; }
+  .toolbar { padding:12px; }
+  .resume { padding:26px 20px; }
+}
+
 </style>
 <script defer src="/analytics.js"></script>
 </head>
@@ -160,6 +184,7 @@ li{padding:1px 0}
 <article class="job">
 <div class="job-head"><h3>Software Developer — Freelance</h3><span class="period">Sep 2011 – Aug 2012</span></div>
 <p class="org">Self-employed · Remote</p>
+<ul><li>Co-developed an alpha web application to view a camera feed and control a radio-controlled car using on-screen buttons or a keyboard.</li><li>Worked with a supplied Arduino board and existing C++ code integrated into Java; gained experience with Spring and jQuery.</li></ul>
 </article>
 </section>
 

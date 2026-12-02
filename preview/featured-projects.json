@@ -1,8 +1,8 @@
 {
-  "description": "Project IDs pinned in the Featured Projects section. Change this list, commit, and Cloudflare redeploys automatically. Only IDs from the public portfolio page are accepted.",
+  "description": "Homepage featured projects. Prioritize business systems, keep all claims backed by evidence.",
   "featured": [
-    "proj-006",
     "proj-001",
+    "proj-006",
     "leo-racer"
   ]
 }

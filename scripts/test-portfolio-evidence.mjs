@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const home=await readFile('preview/index.html','utf8');
+const detail=await readFile('preview/projects/operational-reporting.html','utf8');
+const portfolio=await readFile('preview/portfolio.html','utf8');
+const featured=JSON.parse(await readFile('preview/featured-projects.json','utf8'));
+assert.equal(featured.featured[0],'proj-001');
+assert.ok(home.includes('href="/projects/operational-reporting"'));
+assert.ok(portfolio.includes('href="/projects/operational-reporting"'));
+assert.ok(home.includes('HIGH-LEVEL WORKFLOW · ILLUSTRATIVE'));
+assert.ok(detail.includes('No performance gains or quantified outcomes are claimed.'));
+assert.ok(detail.includes('not a production architecture diagram or system screenshot.'));
+console.log('EVIDENCE PASS: business system first, illustration labeled, no invented metrics');
