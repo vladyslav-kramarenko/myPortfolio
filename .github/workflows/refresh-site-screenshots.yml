@@ -1,0 +1,31 @@
+name: Refresh current public site screenshots
+on:
+  push:
+    branches: [dev]
+    paths:
+      - 'scripts/capture-public-screenshots.mjs'
+      - '.github/workflows/refresh-site-screenshots.yml'
+jobs:
+  screenshot:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Capture live public pages in Chrome
+        run: node scripts/capture-public-screenshots.mjs
+      - name: Commit verified screenshots to DEV only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add preview/media/screenshots/*.png
+          if ! git diff --cached --quiet; then
+            git commit -m "media: refresh verified public site screenshots"
+            git pull --rebase origin dev
+            git push origin HEAD:dev
+          fi
