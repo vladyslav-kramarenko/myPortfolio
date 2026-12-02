@@ -10,7 +10,8 @@ const urls=[
   ['projects/production-workflow-integration.html','/projects/production-workflow-integration'],
   ['projects/lagrange-interpolation.html','/projects/lagrange-interpolation'],
   ['archive.html','/archive'],
-  ['portfolio.html','/portfolio']
+  ['portfolio.html','/portfolio'],
+  ['projects/operational-reporting.html','/projects/operational-reporting']
 ];
 const sitemap=await readFile('dist-production/sitemap.xml','utf8');
 const robots=await readFile('dist-production/robots.txt','utf8');
@@ -27,4 +28,4 @@ for(const [file,route] of urls){
       'Internal link uses old .html URL in '+file+': '+href);
   }
 }
-console.log('PRODUCTION SEO PASS: 7 canonical URLs, clean navigation and sitemap agree with Workers routing');
+console.log('PRODUCTION SEO PASS: 8 canonical URLs, clean navigation and sitemap agree with Workers routing');

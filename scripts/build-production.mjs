@@ -14,6 +14,7 @@ const pages = [
   'projects/production-workflow-integration.html',
   'projects/lagrange-interpolation.html',
   'projects/numerical-methods.html',
+  'projects/operational-reporting.html',
   'archive.html',
   'portfolio.html'
 ];

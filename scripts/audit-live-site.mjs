@@ -18,7 +18,7 @@ for(let attempt=0;attempt<60;attempt++){
   ]);
   if(project.ok&&homeResponse.ok){
     const [projectHtml,homepage]=await Promise.all([project.text(),homeResponse.text()]);
-    if(projectHtml.includes('Lagrange Polynomial Interpolation')&&homepage.includes('href="/desk-theme.css"')&&homepage.includes('Less talk. <em>More building.</em>')){
+    if(projectHtml.includes('Lagrange Polynomial Interpolation')&&homepage.includes('href="/desk-theme.css"')&&homepage.includes('Systems first. <em>Built to be useful.</em>')){
       liveRevisionReady=true;
       console.log('LIVE LAGRANGE DEPLOY READY after '+(attempt+1)+' checks');
       break;
@@ -61,7 +61,7 @@ assert.ok(home.includes('>2369929229 ↗</a>'),'Phone display format changed');
 assert.ok(home.includes('href="/desk-theme.css"'),'Wooden desk theme not deployed');
 assert.ok(home.includes('href="/projects/lagrange-interpolation"'),'Lagrange internal link missing');
 assert.ok(home.includes('href="/portfolio"'),'Portfolio library link missing');
-assert.ok(home.includes('Less talk. <em>More building.</em>'),'Visual featured work headline missing');
+assert.ok(home.includes('Systems first. <em>Built to be useful.</em>'),'Featured headline missing');
 assert.ok(pages.get('/portfolio.html').includes('id="libraryGrid"'),'Visual portfolio gallery not deployed');
 assert.ok(pages.get('/projects/lagrange-interpolation.html').includes('github.com/vladyslav-kramarenko/LagrangeWeb'),'Lagrange case page not deployed');
 try{
