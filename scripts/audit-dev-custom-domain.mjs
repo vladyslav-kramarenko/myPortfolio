@@ -1,6 +1,7 @@
 // Read-only verification of the DEV custom domain before attaching production.
 import assert from 'node:assert/strict';
 import {resolve4,resolve6} from 'node:dns/promises';
+import {readFile} from 'node:fs/promises';
 
 const base='https://dev.kramarenko.info';
 const original='https://myportfolio.kramarenko-vladyslav-92.workers.dev';
@@ -24,13 +25,14 @@ for(let attempt=0;attempt<40;attempt++){
 }
 assert.ok(dns,'DEV custom domain DNS has no A/AAAA answers');
 console.log('DEV DOMAIN DNS '+JSON.stringify(dns));
+const expectedHome=await readFile('preview/index.html','utf8');
 let ready=false;
 for(let attempt=0;attempt<35;attempt++){
   try {
     const r=await request(base+'/?preflight='+attempt);
     if(r.status===200 && /noindex/i.test(r.headers.get('x-robots-tag')||'')){
       const s=await r.text();
-      if(s.includes('<meta name="robots" content="noindex,nofollow">')&&s.includes('data-project-id="lagrange-web"')){
+      if(s.includes('<meta name="robots" content="noindex,nofollow">') && s === expectedHome){
         ready=true; break;
       }
     }
