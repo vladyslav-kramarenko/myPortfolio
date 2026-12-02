@@ -57,7 +57,10 @@ const captureWithCDP=async(url,file)=>{
    pending.delete(msg.id);msg.error?wait.reject(Error(JSON.stringify(msg.error))):wait.resolve(msg.result);
   });
   const cmd=(method,params={})=>new Promise((resolve,reject)=>{
-   const id=++seq;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));
+   const id=++seq;
+   const timeout=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout '+method));},12000);
+   pending.set(id,{resolve:result=>{clearTimeout(timeout);resolve(result)},reject:e=>{clearTimeout(timeout);reject(e)}});
+   ws.send(JSON.stringify({id,method,params}));
   });
   await cmd('Page.enable');
   await cmd('Emulation.setDeviceMetricsOverride',{width:1280,height:850,deviceScaleFactor:1,mobile:false});
