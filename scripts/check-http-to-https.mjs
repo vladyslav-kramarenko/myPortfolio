@@ -93,3 +93,45 @@ for(const route of expectedRoutes){
  assert.ok(html.includes('<meta name="robots" content="index,follow">'),'Sitemap URL not indexable: '+route);
 }
 console.log('GSC SITEMAP PASS: '+expectedRoutes.length+' canonical URLs, robots declaration and live HTML');
+
+
+// Diagnose GSC sitemap fetch errors without changing public content or security settings.
+const sitemapDiagnostics=[
+ ['https://kramarenko.info',10],
+ ['https://fizz.kramarenko.info',21],
+];
+const diagnosticAgents=[
+ ['default','SEO-sitemap-diagnostic/1.0'],
+ ['browser','Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'],
+ ['googlebot-UA','Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'],
+ ['inspection-UA','Mozilla/5.0 (compatible; Google-InspectionTool/1.0;)']
+];
+const diagnosticFailures=[];
+for(const [origin,count] of sitemapDiagnostics){
+ for(const [agent,userAgent] of diagnosticAgents){
+  for(const path of ['/robots.txt','/sitemap.xml']){
+   try{
+    const res=await fetch(origin+path,{redirect:'manual',signal:AbortSignal.timeout(20000),headers:{'User-Agent':userAgent,'Accept':'*/*','Cache-Control':'no-cache'}});
+    const body=await res.text();
+    const type=res.headers.get('content-type')||'';
+    const urls=[...body.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)].map(x=>x[1].trim());
+    console.log('SITEMAP FETCH DIAGNOSTIC '+JSON.stringify({origin,path,agent,status:res.status,type,location:res.headers.get('location'),robots:res.headers.get('x-robots-tag'),cfMitigated:res.headers.get('cf-mitigated'),cache:res.headers.get('cf-cache-status'),bytes:Buffer.byteLength(body),urlCount:urls.length,bodyStart:body.slice(0,180)}));
+    assert.equal(res.status,200,'Unexpected HTTP status');
+    assert.ok(!res.headers.get('cf-mitigated'),'Cloudflare challenge response');
+    if(path==='/sitemap.xml'){
+     assert.match(type,/^(application|text)\/xml(?:\s*;|$)/i,'Unexpected XML MIME type');
+     assert.match(body,/^\s*(?:<\?xml[^?]*\?>\s*)?<urlset\b/,'Response is not XML sitemap');
+     assert.match(body,/<\/urlset>\s*$/,'Sitemap incomplete');
+     assert.equal(urls.length,count,'Unexpected URL count');
+     assert.equal(new Set(urls).size,count,'Duplicate URLs');
+     assert.ok(urls.every(u=>new URL(u).origin===origin),'Unexpected sitemap origin');
+    }else{
+     assert.match(type,/^text\/plain(?:\s*;|$)/i,'Unexpected robots MIME type');
+     assert.ok(body.includes('Sitemap: '+origin+'/sitemap.xml'),'Missing sitemap directive');
+    }
+   }catch(e){diagnosticFailures.push({origin,path,agent,error:String(e)});}
+  }
+ }
+}
+assert.deepEqual(diagnosticFailures,[],'Sitemap diagnostics failed (synthetic user agents, not verified Google traffic)');
+console.log('SITEMAP FETCH DIAGNOSTIC PASS');
