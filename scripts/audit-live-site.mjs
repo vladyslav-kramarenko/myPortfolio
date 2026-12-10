@@ -180,6 +180,11 @@ try{
   console.log('LIVE SITE AUDIT PASS: seven pages, five viewport/theme states, links and menu.');
 }finally{
   ws?.close();
-  child.kill('SIGKILL');
-  await rm(dir,{recursive:true,force:true});
+  if (child.exitCode === null && child.signalCode === null) {
+    const exited = new Promise(resolve => child.once('exit', resolve));
+    child.kill('SIGKILL');
+    await Promise.race([exited, sleep(5000)]);
+  }
+  // Chromium helper processes can briefly retain cache files after exit.
+  await rm(dir,{recursive:true,force:true,maxRetries:8,retryDelay:200});
 }
