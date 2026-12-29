@@ -149,3 +149,79 @@ body .featured-grid .art-leo .visual-label {z-index:3;pointer-events:none}
   .leo-scene::before{transform:none}
   body .featured-grid .art-leo .live-project-img{transform:translateX(-50%)!important}
 }
+
+/* Professional experience: paper dossiers and original, illustrative industry miniatures.
+   The complete artwork is the no-script / reduced-motion fallback. */
+body #experience .timeline {position:relative;display:grid;gap:17px;margin-left:7px;padding-left:19px;border-left:1px solid #c4b298}
+body #experience .timeline::after {content:"";position:absolute;left:-1px;top:0;bottom:0;width:2px;background:#a75643;transform:scaleY(var(--archive-progress,1));transform-origin:top;pointer-events:none}
+body #experience .experience-file {display:grid;grid-template-columns:minmax(155px,205px) minmax(0,1fr);gap:22px;padding:20px;background:#fbf5e6;border:1px solid #d3c4a9;border-radius:5px 8px 8px 5px;box-shadow:0 3px 8px #614b3020;min-width:0}
+body #experience .experience-file::before {left:-25px;top:23px;z-index:1}
+body #experience .file-meta {display:flex;flex-direction:column;align-items:start;gap:9px;min-width:0;padding-right:16px;border-right:1px solid #d9cbb3}
+body #experience .file-identity h3 {font-size:clamp(18px,2vw,24px);letter-spacing:-.035em;line-height:1.15;color:#293e39;margin:0 0 7px}
+body #experience .time-range {font-size:11px;line-height:1.5}
+body #experience .time-range span {display:block}
+body #experience .time-info {min-width:0}
+body #experience .time-info .jobname:first-child {margin-top:0}
+body #experience .time-info .jobname {font-size:15px;line-height:1.4;margin-bottom:7px}
+body #experience .time-info .jobname span {display:block;font-size:12px;margin-left:0}
+body #experience .role-projects {margin-top:15px;padding-top:12px}
+body #experience .role-project {background:#fffcf3}
+body .industry-label {display:block;font-size:11px;line-height:1.4;font-weight:650;color:#34625b;text-decoration:none}
+body a.industry-label {text-decoration:underline;text-underline-offset:3px}
+body a.industry-label:hover {color:#8e4436}
+body .industry-scene {position:relative;display:block;width:100%;max-width:184px;aspect-ratio:1.9;overflow:hidden;isolation:isolate;border:1px solid #afaa90;border-radius:4px;background:linear-gradient(0deg,#d7d0af,#e9e4cc);--industry-progress:1}
+.industry-scene i,.industry-scene b {position:absolute;display:block}
+.industry-scene .scene-ground {left:0;right:0;bottom:0;height:14%;background:#a8ad81;border-top:1px solid #8c956d}
+.industry-siding .siding-house {left:25%;top:34%;width:50%;height:52%;background:#babda7;border:1px solid #697667}
+.industry-siding .siding-roof {left:18%;top:12%;width:64%;height:29%;background:#525f55;clip-path:polygon(50% 0,100% 90%,93% 100%,50% 23%,7% 100%,0 90%)}
+.industry-siding .siding-panels {left:25%;top:37%;width:50%;height:49%;background:repeating-linear-gradient(0deg,#748c83 0 2px,#c4d0b6 2px 7px);clip-path:inset(calc((1 - var(--industry-progress))*95%) 0 0)}
+.industry-siding .siding-window {left:34%;top:47%;width:18%;height:24%;border:2px solid #f2ead4;background:linear-gradient(90deg,transparent 46%,#f2ead4 46% 54%,transparent 54%),linear-gradient(#668c93 47%,#f2ead4 47% 55%,#86a1a0 55%)}
+.industry-siding .siding-door {left:58%;top:54%;width:11%;height:32%;background:#826c51;border:2px solid #e8dfc2}
+
+.industry-resort {background:linear-gradient(#c5ded4 0 42%,#90b7ad 42% 56%,#d9c9a2 56%)}
+.industry-resort .resort-sea {left:0;right:0;bottom:32%;height:23%;background:repeating-linear-gradient(0deg,#7fa8a5 0 4px,#a3c6be 4px 5px)}
+.industry-resort .resort-hotel {left:17%;top:22%;width:52%;height:52%;border:1px solid #897d67;background:repeating-linear-gradient(0deg,#e9d7b3 0 4px,#628b8a 4px 13px,#dfcfaa 13px 17px);clip-path:inset(calc((1 - var(--industry-progress))*70%) 0 0)}
+.industry-resort .resort-terrace {left:12%;bottom:22%;width:64%;height:9%;background:#f3dfb4;border-bottom:2px solid #be9f73}
+.industry-resort .resort-pool {left:15%;bottom:6%;width:62%;height:21%;background:linear-gradient(#a2d5cd,#5e9696);border:2px solid #f3e3be;transform:skewX(-20deg);clip-path:inset(0 calc((1 - var(--industry-progress))*95%) 0 0)}
+.industry-resort .resort-palm {left:79%;bottom:16%;width:3%;height:48%;background:#94724e;transform:rotate(10deg);transform-origin:bottom}
+.industry-resort .resort-palm::before {content:"";position:absolute;left:-270%;top:-18%;width:670%;height:46%;background:#668c65;clip-path:polygon(50% 40%,0 0,34% 0,50% 25%,65% 0,100% 8%,64% 45%,100% 76%,68% 70%,53% 50%,22% 100%,30% 58%,0 58%)}
+.industry-resort .resort-sun {right:10%;top:10%;width:10%;aspect-ratio:1;border-radius:50%;background:#e8be72}
+.industry-building {background:linear-gradient(#c8d9d3,#e5dfc4)}
+.industry-building .build-tower {left:15%;bottom:14%;width:44%;height:65%;background:#bfb7a3;border:1px solid #968f79}
+.industry-building .build-floors {left:15%;bottom:14%;width:44%;height:65%;background:repeating-linear-gradient(0deg,#6f8a8c 0 8px,#d6cfba 8px 12px);border-inline:3px solid #d6cfba;clip-path:inset(calc((1 - var(--industry-progress))*100%) 0 0)}
+.industry-building .build-crane {left:42%;top:11%;width:44%;height:75%;background:repeating-linear-gradient(135deg,#ac8046 0 3px,#e4c483 3px 6px);clip-path:polygon(0 0,100% 0,100% 9%,75% 9%,75% 100%,64% 100%,64% 9%,0 9%)}
+.industry-building .build-hook {left:49%;top:16%;height:calc(14% + var(--industry-progress)*26%);border-left:1px solid #655a44}
+.industry-building .build-hook::after {content:"";position:absolute;bottom:-4px;left:-1px;width:5px;height:5px;border:1px solid #655a44;border-top:0;border-radius:0 0 4px 4px}
+.industry-cat .cat-bag {left:17%;bottom:14%;width:35%;height:72%;background:linear-gradient(#d0b28a 15%,#efe3c7 15% 42%,#8fa27c 42% 75%,#e8dcc1 75%);border:1px solid #928466;border-radius:5px 5px 3px 3px}
+.industry-cat .cat-bag::after {content:"";position:absolute;width:42%;height:31%;left:29%;top:43%;background:#f3ebd3;clip-path:polygon(0 0,35% 22%,65% 22%,100% 0,100% 70%,75% 100%,25% 100%,0 70%)}
+.industry-cat .cat-tray {left:54%;bottom:14%;width:35%;height:25%;background:#537e77;border-radius:6px 6px 12px 12px;border:1px solid #435e57}
+.industry-cat .cat-pellets,.industry-fuel .fuel-pellets {background:repeating-linear-gradient(45deg,#a78453 0 3px,#d5bd8f 3px 6px);clip-path:inset(0 calc((1 - var(--industry-progress))*100%) 0 0)}
+.industry-cat .cat-pellets {left:57%;bottom:31%;width:29%;height:7%;border-radius:50%}
+.industry-fuel .fuel-hopper {left:17%;top:18%;width:32%;height:45%;background:#b48c5b;clip-path:polygon(0 0,100% 0,74% 72%,74% 100%,37% 100%,37% 72%)}
+.industry-fuel .fuel-machine {left:22%;bottom:14%;width:39%;height:42%;background:linear-gradient(90deg,#607a72 0 30%,#82988e 30% 85%,#526b63 85%);border:1px solid #51695e;border-radius:4px}
+.industry-fuel .fuel-belt {left:59%;top:57%;width:31%;height:13%;border-block:2px solid #52695f;background:repeating-linear-gradient(90deg,#97866a 0 3px,#c5b69a 3px 9px)}
+.industry-fuel .fuel-pellets {left:61%;top:49%;width:27%;height:8%}
+body #background .business-file {min-width:0}
+body #background .business-file .industry-scene {float:right;width:34%;max-width:132px;margin:0 0 8px 12px}
+body #background .business-file .industry-label {margin:0 0 8px}
+@media(max-width:900px) and (min-width:701px){
+ body #experience .experience-file {grid-template-columns:minmax(135px,168px) minmax(0,1fr);gap:15px;padding:15px}
+ body #experience .file-meta {padding-right:10px}
+}
+@media(max-width:700px){
+ body #experience .timeline {gap:14px;margin-left:3px;padding-left:12px}
+ body #experience .experience-file {display:block;padding:13px 12px 15px}
+ body #experience .experience-file::before {left:-18px;top:17px;width:9px;height:9px}
+ body #experience .file-meta {display:grid;grid-template-columns:minmax(0,1fr) minmax(74px,35%);gap:5px 8px;padding:0 0 11px;margin-bottom:12px;border-right:0;border-bottom:1px solid #d9cbb3;align-items:center}
+ body #experience .file-meta .industry-scene {grid-column:2;grid-row:1 / 3;align-self:center}
+ body #experience .file-meta .industry-label {grid-row:2;grid-column:1}
+ body #experience .file-identity h3 {font-size:18px}
+ body #experience .time-range {font-size:10px}
+ body #experience .time-info .jobname {font-size:14px}
+ body #experience .time-info .jobname span {font-size:11px}
+ body #experience .role-project-list {grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+ body #experience .timeline::after {transform:scaleY(1)}
+ body .industry-scene {--industry-progress:1!important}
+}

@@ -4,6 +4,8 @@ const hero = document.querySelector('.hero');
 const scene = hero?.querySelector('.scene');
 const bridge = document.querySelector('.desk-paper-bridge');
 const projects = document.getElementById('featuredProjects');
+const archive = document.querySelector('#experience .timeline');
+const industries = [...document.querySelectorAll('.industry-scene')];
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
 const desktop = matchMedia('(min-width: 981px)');
 const finePointer = matchMedia('(pointer: fine) and (hover: hover)');
@@ -64,6 +66,15 @@ function update(){
   }
   // Always settle the fold, even after a fast swipe that skips the whole bridge.
   updatePaper();
+  // Stable layout viewport; no text animation and no timers. Recompute on fast swipes.
+  if(archive){
+    const rect=archive.getBoundingClientRect();
+    archive.style.setProperty('--archive-progress',clamp((viewport*.68-rect.top)/Math.max(1,rect.height)).toFixed(3));
+  }
+  for(const industry of industries){
+    const rect=industry.getBoundingClientRect();
+    industry.style.setProperty('--industry-progress',ease(clamp((viewport*.92-rect.top)/Math.max(1,viewport*.5))).toFixed(3));
+  }
   for(const art of visibleArts){
     if(!art.isConnected)continue;
     const rect=art.getBoundingClientRect();
@@ -117,6 +128,8 @@ function configure(){
     resetCamera();
     resetProperties(bridge,['--paper-left','--paper-right']);
     lastPaper=-1;
+    resetProperties(archive,['--archive-progress']);
+    for(const industry of industries)resetProperties(industry,['--industry-progress']);
   }
   bindArts();
   schedule();

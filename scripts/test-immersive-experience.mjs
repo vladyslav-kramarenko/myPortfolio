@@ -89,6 +89,22 @@ try {
     }
     throw Error(message);
   }
+
+  async function checkIndustries(viewport){
+    assert.equal(await evaluate("document.querySelectorAll('#experience .experience-file').length"),3);
+    assert.equal(await evaluate("document.querySelectorAll('.industry-scene').length"),5);
+    for(let i=0;i<5;i++){
+      const top=await evaluate(`document.querySelectorAll('.industry-scene')[${i}].getBoundingClientRect().top+scrollY`);
+      await evaluate(`window.scrollTo({top:${Math.round(top-viewport*.78)},behavior:'instant'})`);
+      await until(`(()=>{const p=parseFloat(document.querySelectorAll('.industry-scene')[${i}].style.getPropertyValue('--industry-progress'));return p>0&&p<1})()`,'Industry scene did not follow scroll '+i);
+      await evaluate(`window.scrollTo({top:${Math.round(top-viewport*.35)},behavior:'instant'})`);
+      await until(`parseFloat(document.querySelectorAll('.industry-scene')[${i}].style.getPropertyValue('--industry-progress'))===1`,'Industry scene did not complete '+i);
+      await evaluate(`window.scrollTo({top:${Math.round(top-viewport*.78)},behavior:'instant'})`);
+      await until(`parseFloat(document.querySelectorAll('.industry-scene')[${i}].style.getPropertyValue('--industry-progress'))<1`,'Industry scroll did not reverse '+i);
+    }
+    assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'Industry dossier horizontal overflow');
+    assert.ok(await evaluate("Array.from(document.querySelectorAll('.file-identity h3,.time-info .jobname')).every(e=>getComputedStyle(e).opacity==='1'&&e.getBoundingClientRect().height>0)"),'Employer text must remain readable');
+  }
   const base='http://127.0.0.1:'+server.address().port+'/';
   await send('Page.enable');
   await send('Runtime.enable');
@@ -112,6 +128,7 @@ try {
   const desktopLagTop=await evaluate("Math.round(document.querySelector('.art-lagrange').getBoundingClientRect().top+scrollY)");
   await evaluate(`window.scrollTo({top:${Math.round(desktopLagTop-900*.62)},behavior:'instant'})`);
   await until("parseFloat(document.querySelector('.art-lagrange').style.getPropertyValue('--lagrange-curve-offset'))>0 && parseFloat(document.querySelector('.art-lagrange').style.getPropertyValue('--lagrange-curve-offset'))<1",'Desktop Lagrange curve does not follow scroll');
+  await checkIndustries(900);
   await evaluate("window.scrollTo({top:0,behavior:'instant'})");
   await until("parseFloat(document.querySelector('.scene').style.getPropertyValue('--camera-scale'))===1",'Camera did not return to initial position');
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
@@ -162,11 +179,13 @@ try {
   await until(`Math.abs(parseFloat(document.querySelector('.art-lagrange').style.getPropertyValue('--lagrange-curve-offset'))-${partialCurve})<.03`,'Lagrange did not reverse with scroll');
   assert.equal(await evaluate("document.querySelectorAll('.art-lagrange input,.art-lagrange button').length"),0);
   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'Lagrange diagram overflow');
+  await checkIndustries(844);
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await until("!document.documentElement.classList.contains('desk-motion')",'Mobile reduced motion not respected');
   assert.ok(await evaluate("getComputedStyle(document.querySelector('.scene')).transform==='none'"),'Phone still animated in reduced-motion mode');
   assert.equal(await evaluate("parseFloat(getComputedStyle(document.querySelector('.lagrange-curve')).strokeDashoffset)"),0,'Reduced-motion plot must show full curve');
   assert.equal(await evaluate("Number(getComputedStyle(document.querySelector('.leo-shot-drive')).opacity)"),0,'Reduced-motion Leo must show static welcome');
+  assert.ok(await evaluate("Array.from(document.querySelectorAll('.industry-scene')).every(e=>getComputedStyle(e).getPropertyValue('--industry-progress').trim()==='1')"),'Reduced-motion industry scenes must be complete');
   // Reproduce an Android Chrome toolbar collapse/expansion at a constant layout width.
   // Cover both normal phone and "desktop site" (wide CSS viewport) modes.
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
@@ -200,11 +219,11 @@ try {
   await send('DOM.enable');
   const document=await send('DOM.getDocument');
   const nodeId=document.root.nodeId;
-  for(const selector of ['h1','.desk-project-link','#projects','#featuredProjects article','.lagrange-curve','.leo-shot-welcome','#experience','#contact']){
+  for(const selector of ['h1','.desk-project-link','#projects','#featuredProjects article','.lagrange-curve','.leo-shot-welcome','#experience','.industry-siding','.industry-resort','.industry-building','.industry-cat','.industry-fuel','#contact']){
     const match=await send('DOM.querySelector',{nodeId,selector});
     assert.ok(match.nodeId,'Static fallback missing '+selector);
   }
-  console.log('IMMERSIVE PASS: desktop camera, public project scene, reverse scroll, reduced motion, 390px touch camera, paper, Leo welcome and reversible Sea to Sky transition, Lagrange knots and reversible curve, mobile reduced-motion, stable toolbar resize 390px/820px, fast swipe and reverse fold, no-JS content');
+  console.log('IMMERSIVE PASS: desktop camera, public project scene, reverse scroll, reduced motion, 390px touch camera, paper, Leo welcome and reversible Sea to Sky transition, Lagrange knots and reversible curve, five reversible industry scenes, mobile reduced-motion, stable toolbar resize 390px/820px, fast swipe and reverse fold, no-JS content');
 } finally {
   ws?.close();
   browser.kill('SIGKILL');
