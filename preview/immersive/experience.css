@@ -178,11 +178,7 @@ body .industry-scene {position:relative;display:block;width:100%;max-width:184px
 .industry-siding .siding-window {left:34%;top:47%;width:18%;height:24%;border:2px solid #f2ead4;background:linear-gradient(90deg,transparent 46%,#f2ead4 46% 54%,transparent 54%),linear-gradient(#668c93 47%,#f2ead4 47% 55%,#86a1a0 55%)}
 .industry-siding .siding-door {left:58%;top:54%;width:11%;height:32%;background:#826c51;border:2px solid #e8dfc2}
 
-.industry-cat .cat-bag {left:17%;bottom:14%;width:35%;height:72%;background:linear-gradient(#d0b28a 15%,#efe3c7 15% 42%,#8fa27c 42% 75%,#e8dcc1 75%);border:1px solid #928466;border-radius:5px 5px 3px 3px}
-.industry-cat .cat-bag::after {content:"";position:absolute;width:42%;height:31%;left:29%;top:43%;background:#f3ebd3;clip-path:polygon(0 0,35% 22%,65% 22%,100% 0,100% 70%,75% 100%,25% 100%,0 70%)}
-.industry-cat .cat-tray {left:54%;bottom:14%;width:35%;height:25%;background:#537e77;border-radius:6px 6px 12px 12px;border:1px solid #435e57}
-.industry-cat .cat-pellets,.industry-fuel .fuel-pellets {background:repeating-linear-gradient(45deg,#a78453 0 3px,#d5bd8f 3px 6px);clip-path:inset(0 calc((1 - var(--industry-progress))*100%) 0 0)}
-.industry-cat .cat-pellets {left:57%;bottom:31%;width:29%;height:7%;border-radius:50%}
+.industry-fuel .fuel-pellets {background:repeating-linear-gradient(45deg,#a78453 0 3px,#d5bd8f 3px 6px);clip-path:inset(0 calc((1 - var(--industry-progress))*100%) 0 0)}
 .industry-fuel .fuel-hopper {left:17%;top:18%;width:32%;height:45%;background:#b48c5b;clip-path:polygon(0 0,100% 0,74% 72%,74% 100%,37% 100%,37% 72%)}
 .industry-fuel .fuel-machine {left:22%;bottom:14%;width:39%;height:42%;background:linear-gradient(90deg,#607a72 0 30%,#82988e 30% 85%,#526b63 85%);border:1px solid #51695e;border-radius:4px}
 .industry-fuel .fuel-belt {left:59%;top:57%;width:31%;height:13%;border-block:2px solid #52695f;background:repeating-linear-gradient(90deg,#97866a 0 3px,#c5b69a 3px 9px)}
@@ -244,4 +240,23 @@ body #experience .industry-photo figcaption span {font-size:10px;color:#635d51}
 @media(prefers-reduced-motion:reduce){
  .prolisok-orbit .orbit-sheet {transform:none!important;opacity:0!important}
  .prolisok-orbit .orbit-sheet[data-sheet="0"] {opacity:1!important}
+}
+
+
+/* Owner-supplied product turntable frames; retain the full portrait composition. */
+body #background .business-file .justcat-product {float:right;width:36%;max-width:148px;margin:0 0 5px 12px}
+body #background .business-file .justcat-preview {float:none;width:100%;max-width:none;margin:0;aspect-ratio:9 / 16;background:#4b443b}
+.justcat-product figcaption {margin:4px 0 0;font-size:10px;line-height:1.3;color:#635d51;text-align:center}
+.justcat-preview .justcat-strip {position:absolute;top:0;left:0;display:block;width:500%;max-width:none;height:100%;object-fit:fill;opacity:0;transform:translateX(var(--video-x,0%));pointer-events:none}
+.justcat-preview[data-video-sheet="0"] .justcat-strip[data-sheet="0"] {opacity:1}
+.justcat-preview[data-video-sheet="1"] .justcat-strip[data-sheet="1"] {opacity:1}
+.justcat-preview[data-video-sheet="2"] .justcat-strip[data-sheet="2"] {opacity:1}
+.justcat-preview[data-video-sheet="3"] .justcat-strip[data-sheet="3"] {opacity:1}
+.justcat-preview[data-video-sheet="4"] .justcat-strip[data-sheet="4"] {opacity:1}
+.justcat-preview[data-video-sheet="5"] .justcat-strip[data-sheet="5"] {opacity:1}
+.justcat-preview[data-video-sheet="6"] .justcat-strip[data-sheet="6"] {opacity:1}
+.justcat-preview[data-video-sheet="7"] .justcat-strip[data-sheet="7"] {opacity:1}
+@media(prefers-reduced-motion:reduce){
+ .justcat-preview .justcat-strip {transform:none!important;opacity:0!important}
+ .justcat-preview .justcat-strip[data-sheet="0"] {opacity:1!important}
 }

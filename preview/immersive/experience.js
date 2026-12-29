@@ -8,6 +8,8 @@ const archive = document.querySelector('#experience .timeline');
 const industries = [...document.querySelectorAll('.industry-scene')];
 const orbit = document.querySelector('.prolisok-orbit');
 const orbitSheets = [...(orbit?.querySelectorAll('.orbit-sheet')||[])];
+const justcat = document.querySelector('.justcat-preview');
+const justcatSheets = [...(justcat?.querySelectorAll('.justcat-strip')||[])];
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
 const desktop = matchMedia('(min-width: 981px)');
 const finePointer = matchMedia('(pointer: fine) and (hover: hover)');
@@ -86,6 +88,13 @@ function update(){
         orbit.dataset.orbitSheet=String(sheet);
         orbit.style.setProperty('--orbit-x',(-20*(index%5))+'%');
       }
+    } else if(industry===justcat){
+      const index=Math.round(progress*39), sheet=Math.floor(index/5);
+      if(justcatSheets[sheet]?.complete&&justcatSheets[sheet].naturalWidth){
+        justcat.dataset.videoFrame=String(index);
+        justcat.dataset.videoSheet=String(sheet);
+        justcat.style.setProperty('--video-x',(-20*(index%5))+'%');
+      }
     }
   }
   for(const art of visibleArts){
@@ -144,6 +153,7 @@ function configure(){
     resetProperties(archive,['--archive-progress']);
     for(const industry of industries)resetProperties(industry,['--industry-progress']);
     if(orbit){orbit.dataset.orbitFrame='0';orbit.dataset.orbitSheet='0';resetProperties(orbit,['--orbit-x'])}
+    if(justcat){justcat.dataset.videoFrame='0';justcat.dataset.videoSheet='0';resetProperties(justcat,['--video-x'])}
   }
   bindArts();
   schedule();
@@ -172,7 +182,7 @@ if(projects){
   const mutations=new MutationObserver(bindArts);
   mutations.observe(projects,{childList:true});
 }
-for(const sheet of orbitSheets)sheet.addEventListener('load',schedule,{once:true});
+for(const sheet of [...orbitSheets,...justcatSheets])sheet.addEventListener('load',schedule,{once:true});
 addEventListener('scroll',schedule,{passive:true});
 addEventListener('resize',schedule,{passive:true});
 // Some Android browsers also resize the visual viewport without firing window.resize.

@@ -112,6 +112,16 @@ try {
     await until("Number(document.querySelector('.prolisok-orbit').dataset.orbitFrame)===34",'Orbit final frame not shown');
     await evaluate(`window.scrollTo({top:${Math.round(orbitTop-viewport*.67)},behavior:'instant'})`);
     await until("Number(document.querySelector('.prolisok-orbit').dataset.orbitFrame)<24",'Orbit does not reverse');
+    const catTop=await evaluate("document.querySelector('.justcat-preview').getBoundingClientRect().top+scrollY");
+    await evaluate(`window.scrollTo({top:${Math.round(catTop-viewport*.92)},behavior:'instant'})`);
+    await until("document.querySelectorAll('.justcat-strip').length===8&&Array.from(document.querySelectorAll('.justcat-strip')).every(i=>i.complete&&i.naturalWidth===1260&&i.naturalHeight===448)",'Just Cat strips not loaded');
+    await until("Number(document.querySelector('.justcat-preview').dataset.videoFrame)===0",'Just Cat first frame not shown');
+    await evaluate(`window.scrollTo({top:${Math.round(catTop-viewport*.67)},behavior:'instant'})`);
+    await until("Number(document.querySelector('.justcat-preview').dataset.videoFrame)>12&&Number(document.querySelector('.justcat-preview').dataset.videoFrame)<28",'Just Cat does not rotate on scroll');
+    await evaluate(`window.scrollTo({top:${Math.round(catTop-viewport*.35)},behavior:'instant'})`);
+    await until("Number(document.querySelector('.justcat-preview').dataset.videoFrame)===39",'Just Cat final frame not shown');
+    await evaluate(`window.scrollTo({top:${Math.round(catTop-viewport*.67)},behavior:'instant'})`);
+    await until("Number(document.querySelector('.justcat-preview').dataset.videoFrame)<28",'Just Cat does not reverse');
     const desireTop=await evaluate("document.querySelector('.desire-progress').getBoundingClientRect().top+scrollY");
     await evaluate(`window.scrollTo({top:${Math.round(desireTop-viewport*.35)},behavior:'instant'})`);
     await until("Array.from(document.querySelectorAll('.desire-frame img')).every(i=>i.complete&&i.naturalWidth===480&&i.naturalHeight===270)",'Authentic Desire photos not loaded');
@@ -203,6 +213,8 @@ try {
   assert.equal(await evaluate("Number(getComputedStyle(document.querySelector('.leo-shot-drive')).opacity)"),0,'Reduced-motion Leo must show static welcome');
   assert.ok(await evaluate("Array.from(document.querySelectorAll('.industry-scene')).every(e=>getComputedStyle(e).getPropertyValue('--industry-progress').trim()==='1')"),'Reduced-motion industry scenes must be complete');
   assert.equal(await evaluate("document.querySelector('.prolisok-orbit').dataset.orbitFrame"),'0');
+  assert.equal(await evaluate("document.querySelector('.justcat-preview').dataset.videoFrame"),'0');
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.justcat-strip[data-sheet=\"0\"]')).opacity"),'1');
   assert.equal(await evaluate("getComputedStyle(document.querySelector('.desire-frame:last-child')).opacity"),'1');
   // Reproduce an Android Chrome toolbar collapse/expansion at a constant layout width.
   // Cover both normal phone and "desktop site" (wide CSS viewport) modes.
@@ -237,7 +249,7 @@ try {
   await send('DOM.enable');
   const document=await send('DOM.getDocument');
   const nodeId=document.root.nodeId;
-  for(const selector of ['h1','.desk-project-link','#projects','#featuredProjects article','.lagrange-curve','.leo-shot-welcome','#experience','.industry-siding','.industry-resort','.industry-building','.industry-cat','.industry-fuel','#contact']){
+  for(const selector of ['h1','.desk-project-link','#projects','#featuredProjects article','.lagrange-curve','.leo-shot-welcome','#experience','.industry-siding','.industry-resort','.industry-building','.justcat-preview','.justcat-strip[data-sheet="0"]','.industry-fuel','#contact']){
     const match=await send('DOM.querySelector',{nodeId,selector});
     assert.ok(match.nodeId,'Static fallback missing '+selector);
   }
