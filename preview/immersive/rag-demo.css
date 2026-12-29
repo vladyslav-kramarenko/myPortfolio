@@ -1,0 +1,20 @@
+/* Demonstrate retrieval without suggesting that a local model is running. */
+.rag-demo[hidden]{display:none}
+.rag-demo{margin:14px 0 18px;background:#f7f1e3;color:#263c37;border:1px solid #b9b6a3;border-radius:9px;padding:15px;text-align:left;min-width:0}
+.rag-demo-title{font-size:15px;font-weight:800}
+.rag-demo .rag-demo-note{font-size:12px!important;line-height:1.45;color:#53645b!important;margin:5px 0 12px}
+.rag-demo-questions{display:flex;flex-wrap:wrap;gap:6px}
+.rag-demo button{font:inherit;font-size:12px;font-weight:700;min-height:44px;padding:7px 10px;border:1px solid #a2aca0;border-radius:5px;color:#294d47;background:#fffbef;cursor:pointer;text-align:left}
+.rag-demo button[aria-pressed=true]{background:#285b52;color:#fff;border-color:#285b52}
+.rag-demo button:focus-visible{outline:2px solid #95553b;outline-offset:2px}
+.rag-demo-result{margin-top:12px;padding:10px 11px;background:#e8ecdf;border-left:3px solid #4e8572;border-radius:3px;font-size:13px;line-height:1.5;min-height:98px}
+.rag-demo-source{font:700 11px/1.4 ui-monospace,Menlo,monospace;color:#3a6154;margin:0 0 5px}
+@media(min-width:701px){
+  body .featured-grid .project-card[data-project-id="proj-006"]{grid-column:span 12;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+  body .featured-grid .project-card[data-project-id="proj-006"] .project-art{height:100%;min-height:265px;display:flex;flex-direction:column;justify-content:center}
+  body .featured-grid .project-card[data-project-id="proj-006"] .visual-label{position:absolute;top:24px;left:24px}
+  body .featured-grid .project-card[data-project-id="proj-006"] .rag-flow{margin-top:0}
+  body .featured-grid .project-card[data-project-id="leo-racer"],body .featured-grid .project-card[data-project-id="numerical-methods"]{grid-column:span 6;display:flex;flex-direction:column}
+  body .featured-grid .project-card[data-project-id="numerical-methods"] .project-art{height:clamp(215px,24vw,300px);min-height:0}
+}
+@media(min-width:701px){body .glimpse-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

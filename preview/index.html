@@ -877,6 +877,8 @@
   </style>
 <link rel="stylesheet" href="/desk-theme.css">
 <link rel="stylesheet" href="/immersive/experience.css">
+<link rel="stylesheet" href="/immersive/rag-demo.css">
+<script type="module" src="/immersive/rag-demo.js"></script>
 <script type="module" src="/immersive/experience.js"></script>
 <script defer src="/analytics.js"></script>
 </head>
@@ -1013,7 +1015,7 @@ into working systems.</span>
           <div class="work-intro-row">
             <div>
               <h2 id="projectsTitle">Less talk. <em>More building.</em></h2>
-              <p>Business systems work and independent projects. Public demos where possible; high-level descriptions where confidentiality matters.</p>
+              <p>Public projects you can explore, test, and inspect. Professional work is summarized in Experience.</p>
             </div>
             <a class="work-view-all" href="/portfolio">Explore all projects <span aria-hidden="true">↗</span></a>
           </div>
@@ -1029,19 +1031,20 @@ into working systems.</span>
             <div class="project-details"><div class="project-type">Independent · Public source</div>
               <h3>Local RAG Support Bot</h3><p>Document-grounded assistant with local inference, semantic retrieval and a Telegram interface.</p>
               <div class="project-stack"><span>Python</span><span>LangChain</span><span>FAISS</span></div>
+              <div class="rag-demo" data-rag-demo hidden>
+  <div class="rag-demo-title">Try document retrieval</div>
+  <p class="rag-demo-note">Fictional documents · browser-only keyword search, not live AI.</p>
+  <div class="rag-demo-questions" role="group" aria-label="Sample support questions">
+    <button type="button" data-question="password reset" aria-pressed="true">Reset password</button>
+    <button type="button" data-question="invoice copy" aria-pressed="false">Find invoice</button>
+    <button type="button" data-question="international shipping" aria-pressed="false">Ask about shipping</button>
+  </div>
+  <div class="rag-demo-result" role="status" aria-live="polite" aria-atomic="true">
+    <div class="rag-demo-source" data-rag-source>Source: Account guide § 2</div>
+    <div data-rag-answer>Open Settings → Account, select Reset password, and follow the email link.</div>
+  </div>
+</div>
               <a class="project-link" href="/projects/local-rag-support-bot">Explore the project ↗</a>
-            </div>
-          </article>
-          <article class="project-card" data-project-id="proj-001">
-            <div class="project-art art-data" role="img" aria-label="Illustrative overview of named components, not a production architecture diagram">
-              <span class="visual-label">HIGH-LEVEL WORKFLOW · ILLUSTRATIVE</span>
-              <div class="pipeline-flow"><span>ServiceMinder</span><b>→</b><span>BigQuery</span><b>→</b><span>Looker</span></div>
-              <div class="pipeline-chart" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            </div>
-            <div class="project-details"><div class="project-type">Business systems · Ideal Siding</div>
-              <h3>Operational reporting integration</h3><p>ServiceMinder data integration, BigQuery SQL reporting views and Looker Studio reporting. Internal details and outcomes are not published.</p>
-              <div class="project-stack"><span>BigQuery</span><span>SQL</span><span>Looker Studio</span></div>
-              <a class="project-link" href="/projects/operational-reporting">Read the high-level case ↗</a>
             </div>
           </article>
           <article class="project-card" data-project-id="leo-racer">
@@ -1052,9 +1055,26 @@ into working systems.</span>
               <a class="project-link" href="https://leo-racer.kramarenko.info/" target="_blank" rel="noopener noreferrer">Try the game ↗</a>
             </div>
           </article>
+          <article class="project-card" data-project-id="numerical-methods">
+            <div class="project-art art-live" role="img" aria-label="Current public Numerical Methods website screenshot"><span class="visual-label">LIVE TOOL SCREENSHOT</span><img class="live-project-img" src="/media/screenshots/numerical-methods.png" alt="" loading="lazy" decoding="async"></div>
+            <div class="project-details"><div class="project-type">Independent · Public source</div><h3>Numerical Methods</h3><p>Interactive mathematics laboratory with step-by-step solutions and visualizations.</p><div class="project-stack"><span>JavaScript</span><span>Cloudflare</span></div><a href="/projects/numerical-methods">Project details ↗</a><a href="https://numerical.kramarenko.info/" target="_blank" rel="noopener noreferrer">Live tool ↗</a></div>
+          </article>
         </div>
       </section>
 
+      <template id="ragDemoTemplate"><div class="rag-demo" data-rag-demo hidden>
+  <div class="rag-demo-title">Try document retrieval</div>
+  <p class="rag-demo-note">Fictional documents · browser-only keyword search, not live AI.</p>
+  <div class="rag-demo-questions" role="group" aria-label="Sample support questions">
+    <button type="button" data-question="password reset" aria-pressed="true">Reset password</button>
+    <button type="button" data-question="invoice copy" aria-pressed="false">Find invoice</button>
+    <button type="button" data-question="international shipping" aria-pressed="false">Ask about shipping</button>
+  </div>
+  <div class="rag-demo-result" role="status" aria-live="polite" aria-atomic="true">
+    <div class="rag-demo-source" data-rag-source>Source: Account guide § 2</div>
+    <div data-rag-answer>Open Settings → Account, select Reset password, and follow the email link.</div>
+  </div>
+</div></template>
       <section class="work-method" aria-labelledby="methodTitle">
         <div class="method-label">HOW I APPROACH THE WORK <span aria-hidden="true">/ 01—03</span></div>
         <div class="method-main">
@@ -1070,7 +1090,6 @@ into working systems.</span>
       <section class="project-glimpse" aria-label="More projects to explore">
         <div class="glimpse-heading"><span>ALSO ON MY WORKBENCH</span><a href="/portfolio">Project library ↗</a></div>
         <div class="glimpse-grid">
-          <a class="glimpse-item" href="/projects/numerical-methods"><img src="/media/screenshots/numerical-methods.png" alt="Current Numerical Methods website homepage with its catalogue of computational mathematics tools" loading="lazy" width="320" height="190"><span><strong>Numerical Methods</strong><small>Math made interactive ↗</small></span></a>
           <a class="glimpse-item" href="/projects/lagrange-interpolation"><img src="/media/screenshots/lagrange.png" alt="Current public Lagrange interpolation website screenshot" loading="lazy" width="320" height="190"><span><strong>Lagrange Interpolation</strong><small>Explore the formula ↗</small></span></a>
           <a class="glimpse-item" href="/portfolio"><img src="/assets/img/portfolio/ecofuel_plus/ecofuel_pc_black-min.png" alt="Ecofuel Plus website screenshot" loading="lazy" width="320" height="190"><span><strong>Web &amp; experiments</strong><small>See more projects ↗</small></span></a>
         </div>
@@ -1118,10 +1137,10 @@ into working systems.</span>
               <section class="role-projects" aria-label="Projects at Ideal Siding">
                 <h4>Projects</h4>
                 <div class="role-project-list">
-                  <article class="role-project" data-project-id="proj-001" data-featured="true" data-organization="Ideal Siding">
+                  <article class="role-project" data-project-id="proj-001" data-featured="false" data-organization="Ideal Siding">
                     <h5>Operational reporting integration</h5>
                     <p>ServiceMinder → BigQuery → Looker Studio. ServiceMinder data integration, BigQuery SQL reporting views and Looker Studio reporting. Internal details and outcomes are not published.</p>
-                    <a href="/projects/operational-reporting">Read the high-level case ↗</a>
+                    <a href="/projects/operational-reporting">Project overview ↗</a>
                   </article>
                   <article class="role-project" data-project-id="proj-007" data-featured="false" data-organization="Ideal Siding">
                     <h5>Sales calendar portal</h5>
@@ -1192,7 +1211,7 @@ into working systems.</span>
               <a href="https://leo-racer.kramarenko.info/" target="_blank" rel="noopener noreferrer">Live game ↗</a>
               <a href="https://github.com/vladyslav-kramarenko/leo-racer" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
             </article>
-            <article class="role-project" data-project-id="numerical-methods" data-featured="false" data-organization="Independent / Public GitHub">
+            <article class="role-project" data-project-id="numerical-methods" data-featured="true" data-organization="Independent / Public GitHub">
               <h5>Numerical Methods</h5>
               <p>Interactive numerical methods laboratory with 12 algorithms, step-by-step solutions, convergence diagnostics, mathematical visualizations and 39 worked examples in five languages. Built with JavaScript and deployed on Cloudflare Workers.</p>
               <a href="/projects/numerical-methods">Project details ↗</a>
@@ -1313,11 +1332,11 @@ into working systems.</span>
       const featuredSection = document.getElementById('projects');
       const allProjectCards = [...document.querySelectorAll('.role-project[data-project-id]')];
       const pinnedCards = allProjectCards.filter(card => card.dataset.featured === 'true');
-      const defaultFeatured = pinnedCards.map(card => card.dataset.projectId)
-        .sort((a,b) => (a === 'proj-006' ? -1 : b === 'proj-006' ? 1 : 0));
+      const defaultFeatured = ['proj-006','leo-racer','numerical-methods'].filter(id => pinnedCards.some(card=>card.dataset.projectId===id));
       function projectVisual(id) {
         if (id === 'proj-006') return `<div class="project-art art-rag" role="img" aria-label="Concept diagram of a question, document retrieval and a grounded answer"><span class="visual-label">RETRIEVE / RESPOND</span><div class="rag-flow"><span>Question</span><b>→</b><span>Documents</span><b>→</b><span>Answer</span></div><div class="rag-document-lines" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
         if (id === 'proj-001') return `<div class="project-art art-data" role="img" aria-label="Illustrative overview of named components, not a production architecture diagram"><span class="visual-label">HIGH-LEVEL WORKFLOW · ILLUSTRATIVE</span><div class="pipeline-flow"><span>ServiceMinder</span><b>→</b><span>BigQuery</span><b>→</b><span>Looker</span></div><div class="pipeline-chart" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>`;
+        if (id === 'numerical-methods') return `<div class="project-art art-live" role="img" aria-label="Current public Numerical Methods website screenshot"><span class="visual-label">LIVE TOOL SCREENSHOT</span><img class="live-project-img" src="/media/screenshots/numerical-methods.png" alt="" loading="lazy" decoding="async"></div>`;
         if (id === 'leo-racer') return `<div class="project-art art-leo art-live" role="img" aria-label="Current public Leo Racer game screenshot"><span class="visual-label">LIVE APP SCREENSHOT</span><img class="live-project-img" src="/media/screenshots/leo-racer.png" alt="" loading="lazy" decoding="async"></div>`;
         return `<div class="project-art art-generic" role="img" aria-label="Abstract technical system diagram"><span class="visual-label">BUILD / CONNECT</span><div class="pipeline-flow"><span>Input</span><b>→</b><span>System</span><b>→</b><span>Output</span></div></div>`;
       }
@@ -1340,7 +1359,8 @@ into working systems.</span>
           const tagsById = {
             'proj-006':['Python','LangChain','FAISS'],
             'proj-001':['BigQuery','SQL','Looker Studio'],
-            'leo-racer':['TypeScript','Three.js','Cloudflare']
+            'leo-racer':['TypeScript','Three.js','Cloudflare'],
+            'numerical-methods':['JavaScript','Cloudflare']
           };
           const tags = document.createElement('div');
           tags.className = 'project-stack';
@@ -1352,6 +1372,7 @@ into working systems.</span>
           const firstLink = details.querySelector('a');
           if (firstLink) details.insertBefore(tags, firstLink);
           else details.append(tags);
+          if(id==='proj-006') details.insertBefore(document.getElementById('ragDemoTemplate').content.cloneNode(true),firstLink);
           const heading = details.querySelector('h5');
           if (heading) {
             const h3 = document.createElement('h3');
@@ -1366,7 +1387,7 @@ into working systems.</span>
       renderFeatured(defaultFeatured); // Progressive fallback: static HTML remains fully readable.
       fetch('/featured-projects.json', {cache: 'no-store'})
         .then(response => { if (!response.ok) throw new Error('Featured configuration unavailable'); return response.json(); })
-        .then(data => { if (Array.isArray(data.featured)) renderFeatured(data.featured.filter(id => typeof id === 'string')); })
+        .then(data => { if (Array.isArray(data.featured)) { const ids=data.featured.filter(id=>typeof id==='string'); if(JSON.stringify(ids)!==JSON.stringify(defaultFeatured)) renderFeatured(ids); } })
         .catch(() => {}); // Keep the authored defaults if offline.
 
       const menuWrap = document.getElementById('menuWrap');

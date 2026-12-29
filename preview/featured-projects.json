@@ -1,8 +1,8 @@
 {
-  "description": "Homepage featured projects. Prioritize business systems, keep all claims backed by evidence.",
+  "description": "Homepage featured projects: public work that visitors can explore and inspect.",
   "featured": [
-    "proj-001",
     "proj-006",
-    "leo-racer"
+    "leo-racer",
+    "numerical-methods"
   ]
 }
