@@ -115,6 +115,7 @@ try {
   await evaluate("window.scrollTo({top:0,behavior:'instant'})");
   await until("parseFloat(document.querySelector('.scene').style.getPropertyValue('--camera-scale'))===1",'Camera did not return to initial position');
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  await until("matchMedia('(prefers-reduced-motion: reduce)').matches",'Chrome did not report emulated reduced-motion setting');
   await until("!document.documentElement.classList.contains('desk-motion')",'Reduced-motion preference not respected');
   assert.ok(await evaluate("getComputedStyle(document.querySelector('.scene')).transform==='none'"),'Camera remains transformed under reduced motion');
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});

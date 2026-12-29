@@ -158,6 +158,7 @@ hero?.addEventListener('pointermove',event=>{
 },{passive:true});
 hero?.addEventListener('pointerleave',()=>{pointerX=pointerY=0;schedule()});
 motion.addEventListener('change',configure);
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',configure);
 desktop.addEventListener('change',configure);
 finePointer.addEventListener('change',configure);
 document.addEventListener('visibilitychange',()=>{

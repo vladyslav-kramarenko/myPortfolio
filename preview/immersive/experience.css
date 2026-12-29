@@ -134,16 +134,18 @@ body .art-lagrange .visual-label {font-size:clamp(9px,1vw,11px);letter-spacing:.
 body .featured-grid .art-leo {position:relative;isolation:isolate;background:#163732}
 body .featured-grid .art-leo::after {display:none}
 .leo-scene {position:absolute;inset:0;overflow:hidden;isolation:isolate;pointer-events:none}
-.leo-shot-welcome {z-index:0;--leo-backdrop:url('/media/screenshots/leo-sea-welcome.webp')}
-.leo-shot-drive {z-index:1;opacity:var(--leo-drive-first,0);--leo-backdrop:url('/media/screenshots/leo-sea-drive.webp')}
-.leo-scene::before {content:"";position:absolute;inset:-22px;background:var(--leo-backdrop) center 53%/cover no-repeat;filter:blur(18px) brightness(.67);transform:scale(var(--image-scale,1.035));z-index:-1}
+.leo-shot-welcome {z-index:0;--leo-backdrop:url('/media/screenshots/leo-sea-welcome-backdrop.webp')}
+.leo-shot-drive {z-index:1;opacity:var(--leo-drive-first,0);--leo-backdrop:url('/media/screenshots/leo-sea-drive-backdrop.webp')}
+.leo-scene::before {content:"";position:absolute;inset:-22px;background:var(--leo-backdrop) center 53%/cover no-repeat;opacity:.74;transform:scale(var(--image-scale,1.035));z-index:-1}
 .leo-scene::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#102b3060,transparent 38% 62%,#102b3060);pointer-events:none;z-index:-1}
 body .featured-grid .art-leo .live-project-img {
-  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
-  object-position:center;transform:none;pointer-events:none;
+  position:absolute;inset:0 auto 0 50%;height:100%;width:auto;aspect-ratio:1 / 1;max-width:100%;object-fit:cover;
+  object-position:center bottom;transform:translateX(-50%);pointer-events:none;
+  mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);
 }
 body .featured-grid .art-leo .visual-label {z-index:3;pointer-events:none}
 @media(prefers-reduced-motion:reduce){
   .art-leo .leo-shot-drive{opacity:0!important}
   .leo-scene::before{transform:none}
+  body .featured-grid .art-leo .live-project-img{transform:translateX(-50%)!important}
 }
