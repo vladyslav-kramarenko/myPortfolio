@@ -105,8 +105,8 @@ try {
   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'Desktop horizontal overflow');
   await evaluate("window.scrollTo({top:Math.round(document.querySelector('.hero').offsetHeight*.35),behavior:'instant'})");
   await until("parseFloat(document.querySelector('.scene').style.getPropertyValue('--camera-scale'))>1",'Scroll camera did not advance');
-  await evaluate("document.querySelector('.art-rag').scrollIntoView({block:'center',behavior:'instant'})");
-  await until("document.querySelector('.art-rag').classList.contains('immersive-flow-active')",'RAG scene did not activate');
+  await evaluate("document.querySelector('.art-live').scrollIntoView({block:'center',behavior:'instant'})");
+  await until("parseFloat(document.querySelector('.art-live').style.getPropertyValue('--image-scale'))>1.05",'Leo Racer screenshot motion missing');
   await evaluate("window.scrollTo({top:0,behavior:'instant'})");
   await until("parseFloat(document.querySelector('.scene').style.getPropertyValue('--camera-scale'))===1",'Camera did not return to initial position');
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
@@ -119,7 +119,7 @@ try {
   await until("document.readyState==='complete' && document.documentElement.classList.contains('desk-motion')",'Mobile motion controller unavailable');
   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'Mobile horizontal overflow');
   assert.ok(await evaluate("document.querySelector('.desk-project-link').getBoundingClientRect().width>0"));
-  assert.ok(await evaluate("document.querySelectorAll('#featuredProjects article').length>=3"));
+  assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#featuredProjects .project-card'),c=>c.dataset.projectId)"),['leo-racer','numerical-methods']);
   await evaluate("window.scrollTo({top:Math.round(document.querySelector('.hero').offsetHeight*.42),behavior:'instant'})");
   await until("parseFloat(document.querySelector('.scene').style.getPropertyValue('--camera-scale'))>1.03",'Phone camera does not animate on scroll');
   assert.ok(await evaluate("getComputedStyle(document.querySelector('.scene')).transform!=='none'"),'Phone camera transform not rendered');
@@ -130,19 +130,10 @@ try {
   await until("parseFloat(document.querySelector('.desk-paper-bridge').style.getPropertyValue('--paper-left'))<.5",'Paper transition does not unfold on phone');
   assert.ok(before>=0);
 
-  await evaluate("document.querySelector('.art-rag').scrollIntoView({block:'center',behavior:'instant'})");
-  await until("document.querySelector('.art-rag').classList.contains('immersive-flow-active')",'RAG flow does not animate on phone');
-  await until("!!document.querySelector('#featuredProjects [data-rag-demo]:not([hidden])')",'RAG demo missing');
-  assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#featuredProjects .project-card'),c=>c.dataset.projectId)"),['proj-006','leo-racer','numerical-methods']);
-  await evaluate("document.querySelector('[data-question=\"invoice copy\"]').click()");
-  assert.match(await evaluate("document.querySelector('[data-rag-source]').textContent"),/Billing guide/);
-  await evaluate("document.querySelector('[data-question=\"international shipping\"]').click()");
-  assert.equal(await evaluate("document.querySelector('[data-rag-source]').textContent"),'No matching source');
-  await evaluate("document.querySelector('[data-question=\"password reset\"]').click()");
-  assert.match(await evaluate("document.querySelector('[data-rag-answer]').textContent"),/Reset password/);
-  assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'RAG demo overflows mobile');
   await evaluate("document.querySelector('.art-live').scrollIntoView({block:'center',behavior:'instant'})");
   await until("parseFloat(document.querySelector('.art-live').style.getPropertyValue('--image-scale'))>1.05",'Leo Racer image has no scroll motion on phone');
+  await evaluate("document.querySelector('[data-project-id=\"numerical-methods\"] .art-live').scrollIntoView({block:'center',behavior:'instant'})");
+  await until("parseFloat(document.querySelector('[data-project-id=\"numerical-methods\"] .art-live').style.getPropertyValue('--image-scale'))>1.05",'Numerical Methods image has no scroll motion on phone');
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await until("!document.documentElement.classList.contains('desk-motion')",'Mobile reduced motion not respected');
   assert.ok(await evaluate("getComputedStyle(document.querySelector('.scene')).transform==='none'"),'Phone still animated in reduced-motion mode');
@@ -183,7 +174,7 @@ try {
     const match=await send('DOM.querySelector',{nodeId,selector});
     assert.ok(match.nodeId,'Static fallback missing '+selector);
   }
-  console.log('IMMERSIVE PASS: desktop camera, workflow, reverse scroll, reduced motion, 390px touch camera, paper, RAG retrieval, image motion, mobile reduced-motion, stable toolbar resize 390px/820px, fast swipe and reverse fold, no-JS content');
+  console.log('IMMERSIVE PASS: desktop camera, public project scene, reverse scroll, reduced motion, 390px touch camera, paper, both public project image scenes, mobile reduced-motion, stable toolbar resize 390px/820px, fast swipe and reverse fold, no-JS content');
 } finally {
   ws?.close();
   browser.kill('SIGKILL');

@@ -101,3 +101,5 @@ body .portfolio-sections>#projects::after {display:none}
   .immersive-flow-active .pipeline-flow b::after,.immersive-flow-active .rag-flow b::after,
   .immersive-flow-active .rag-document-lines i {animation:none!important}
 }
+
+@media(min-width:701px){body .glimpse-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

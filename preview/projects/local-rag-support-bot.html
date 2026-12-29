@@ -6,7 +6,7 @@
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#10191c">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f7f5">
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="A local, document-grounded assistant designed to help support agents find answers across internal reference material.">
+<meta name="description" content="A local retrieval-augmented generation prototype for exploring document-grounded support answers. Not deployed as a public service.">
 <title>Local RAG Support Bot | Vladyslav Kramarenko</title>
 <style>:root{color-scheme:dark;--bg:#10191c;--panel:#17282b;--ink:#edf4f3;--muted:#a8bfc0;--accent:#75d8dc}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 80% 0%,#173539 0,transparent 50%),var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -43,32 +43,17 @@ footer{font-size:13px;padding:22px 0 45px;border-top:1px solid #284448}
 }
 </style>
 <link rel="stylesheet" href="/project-desk-theme.css">
-<link rel="stylesheet" href="/immersive/rag-demo.css">
-<script type="module" src="/immersive/rag-demo.js"></script>
 <script defer src="/analytics.js"></script>
 </head>
 <body>
 <div class="container">
 <header class="nav"><a href="/#projects">← Selected work</a><nav class="links" aria-label="Quick links"><a href="/resume">Resume</a><a href="https://github.com/vladyslav-kramarenko" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav></header>
 <main>
-<div class="eyebrow">Public source / Project overview</div>
+<div class="eyebrow">Public source / Local prototype</div>
 <h1>Local RAG Support Bot</h1>
 <p class="subtitle">A local, document-grounded assistant designed to help support agents find answers across internal reference material.</p>
 <div class="stack"><span class="chip">Python</span><span class="chip">LangChain</span><span class="chip">FAISS</span><span class="chip">HuggingFace embeddings</span><span class="chip">LlamaCpp</span><span class="chip">Telegram</span></div>
 <section><h2>Technical structure</h2><div class="diagram"><div class="node">Docs / Sheets / PDFs</div><div class="node">Embeddings + FAISS</div><div class="node">Local LLM + Telegram</div></div></section>
-<section id="demo"><h2>Retrieval demonstration</h2><p>Explore how a question can match a document and produce an answer with a source. This small demo uses keyword matching rather than the repository’s semantic search and local model.</p><div class="rag-demo" data-rag-demo hidden>
-  <div class="rag-demo-title">Try document retrieval</div>
-  <p class="rag-demo-note">Fictional documents · browser-only keyword search, not live AI.</p>
-  <div class="rag-demo-questions" role="group" aria-label="Sample support questions">
-    <button type="button" data-question="password reset" aria-pressed="true">Reset password</button>
-    <button type="button" data-question="invoice copy" aria-pressed="false">Find invoice</button>
-    <button type="button" data-question="international shipping" aria-pressed="false">Ask about shipping</button>
-  </div>
-  <div class="rag-demo-result" role="status" aria-live="polite" aria-atomic="true">
-    <div class="rag-demo-source" data-rag-source>Source: Account guide § 2</div>
-    <div data-rag-answer>Open Settings → Account, select Reset password, and follow the email link.</div>
-  </div>
-</div></section>
 <section><h2>Problem addressed</h2><p>Support information can be scattered across Google Docs, Sheets and PDF files. The repository documents a retrieval-augmented approach for consulting those sources through a conversational interface.</p></section>
 <section><h2>Implementation</h2><p>LangChain orchestrates the retrieval workflow, HuggingFace embeddings and FAISS support semantic search, and LlamaCpp runs local model inference. A Telegram interface exposes the assistant; optional technical source tracing is documented in the README.</p></section>
 <section><h2>What a reviewer can inspect</h2><p>The public repository includes the retrieval workflow, semantic search components, local inference integration and Telegram interface, along with setup documentation.</p></section>

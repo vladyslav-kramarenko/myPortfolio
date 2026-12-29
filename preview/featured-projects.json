@@ -1,7 +1,6 @@
 {
-  "description": "Homepage featured projects: public work that visitors can explore and inspect.",
+  "description": "Homepage featured projects: deployed public tools that visitors can try.",
   "featured": [
-    "proj-006",
     "leo-racer",
     "numerical-methods"
   ]

@@ -877,8 +877,6 @@
   </style>
 <link rel="stylesheet" href="/desk-theme.css">
 <link rel="stylesheet" href="/immersive/experience.css">
-<link rel="stylesheet" href="/immersive/rag-demo.css">
-<script type="module" src="/immersive/rag-demo.js"></script>
 <script type="module" src="/immersive/experience.js"></script>
 <script defer src="/analytics.js"></script>
 </head>
@@ -1022,31 +1020,6 @@ into working systems.</span>
         </div>
         <div class="project-grid featured-grid" id="featuredProjects">
           <!-- Static content remains useful with JavaScript disabled. -->
-          <article class="project-card" data-project-id="proj-006">
-            <div class="project-art art-rag" role="img" aria-label="Concept diagram: question, retrieval from documents, and a grounded answer">
-              <span class="visual-label">RETRIEVE / RESPOND</span>
-              <div class="rag-flow"><span>Question</span><b>→</b><span>Documents</span><b>→</b><span>Answer</span></div>
-              <div class="rag-document-lines" aria-hidden="true"><i></i><i></i><i></i></div>
-            </div>
-            <div class="project-details"><div class="project-type">Independent · Public source</div>
-              <h3>Local RAG Support Bot</h3><p>Document-grounded assistant with local inference, semantic retrieval and a Telegram interface.</p>
-              <div class="project-stack"><span>Python</span><span>LangChain</span><span>FAISS</span></div>
-              <div class="rag-demo" data-rag-demo hidden>
-  <div class="rag-demo-title">Try document retrieval</div>
-  <p class="rag-demo-note">Fictional documents · browser-only keyword search, not live AI.</p>
-  <div class="rag-demo-questions" role="group" aria-label="Sample support questions">
-    <button type="button" data-question="password reset" aria-pressed="true">Reset password</button>
-    <button type="button" data-question="invoice copy" aria-pressed="false">Find invoice</button>
-    <button type="button" data-question="international shipping" aria-pressed="false">Ask about shipping</button>
-  </div>
-  <div class="rag-demo-result" role="status" aria-live="polite" aria-atomic="true">
-    <div class="rag-demo-source" data-rag-source>Source: Account guide § 2</div>
-    <div data-rag-answer>Open Settings → Account, select Reset password, and follow the email link.</div>
-  </div>
-</div>
-              <a class="project-link" href="/projects/local-rag-support-bot">Explore the project ↗</a>
-            </div>
-          </article>
           <article class="project-card" data-project-id="leo-racer">
             <div class="project-art art-leo art-live" role="img" aria-label="Current public Leo Racer game screenshot"><span class="visual-label">LIVE APP SCREENSHOT</span><img class="live-project-img" src="/media/screenshots/leo-racer.png" alt="" loading="lazy" decoding="async"></div>
             <div class="project-details"><div class="project-type">Independent · Browser game</div>
@@ -1062,19 +1035,6 @@ into working systems.</span>
         </div>
       </section>
 
-      <template id="ragDemoTemplate"><div class="rag-demo" data-rag-demo hidden>
-  <div class="rag-demo-title">Try document retrieval</div>
-  <p class="rag-demo-note">Fictional documents · browser-only keyword search, not live AI.</p>
-  <div class="rag-demo-questions" role="group" aria-label="Sample support questions">
-    <button type="button" data-question="password reset" aria-pressed="true">Reset password</button>
-    <button type="button" data-question="invoice copy" aria-pressed="false">Find invoice</button>
-    <button type="button" data-question="international shipping" aria-pressed="false">Ask about shipping</button>
-  </div>
-  <div class="rag-demo-result" role="status" aria-live="polite" aria-atomic="true">
-    <div class="rag-demo-source" data-rag-source>Source: Account guide § 2</div>
-    <div data-rag-answer>Open Settings → Account, select Reset password, and follow the email link.</div>
-  </div>
-</div></template>
       <section class="work-method" aria-labelledby="methodTitle">
         <div class="method-label">HOW I APPROACH THE WORK <span aria-hidden="true">/ 01—03</span></div>
         <div class="method-main">
@@ -1199,9 +1159,9 @@ into working systems.</span>
         <section class="independent-projects" aria-labelledby="independentProjectsTitle">
           <h3 id="independentProjectsTitle">Independent projects</h3>
           <div class="role-project-list">
-            <article class="role-project" data-project-id="proj-006" data-featured="true" data-organization="Independent / Public GitHub">
+            <article class="role-project" data-project-id="proj-006" data-featured="false" data-organization="Independent / Public GitHub">
               <h5>Local RAG Support Bot</h5>
-              <p>Python, LangChain, FAISS and local inference, with a Telegram interface. Public source repository.</p>
+              <p>Local RAG prototype using Python, LangChain, FAISS and a Telegram interface. Public source repository; not deployed as a public service.</p>
               <a href="/projects/local-rag-support-bot">Project details ↗</a>
               <a href="https://github.com/vladyslav-kramarenko/support-bot-rag" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
             </article>
@@ -1332,7 +1292,7 @@ into working systems.</span>
       const featuredSection = document.getElementById('projects');
       const allProjectCards = [...document.querySelectorAll('.role-project[data-project-id]')];
       const pinnedCards = allProjectCards.filter(card => card.dataset.featured === 'true');
-      const defaultFeatured = ['proj-006','leo-racer','numerical-methods'].filter(id => pinnedCards.some(card=>card.dataset.projectId===id));
+      const defaultFeatured = ['leo-racer','numerical-methods'].filter(id => pinnedCards.some(card=>card.dataset.projectId===id));
       function projectVisual(id) {
         if (id === 'proj-006') return `<div class="project-art art-rag" role="img" aria-label="Concept diagram of a question, document retrieval and a grounded answer"><span class="visual-label">RETRIEVE / RESPOND</span><div class="rag-flow"><span>Question</span><b>→</b><span>Documents</span><b>→</b><span>Answer</span></div><div class="rag-document-lines" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
         if (id === 'proj-001') return `<div class="project-art art-data" role="img" aria-label="Illustrative overview of named components, not a production architecture diagram"><span class="visual-label">HIGH-LEVEL WORKFLOW · ILLUSTRATIVE</span><div class="pipeline-flow"><span>ServiceMinder</span><b>→</b><span>BigQuery</span><b>→</b><span>Looker</span></div><div class="pipeline-chart" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>`;
@@ -1372,7 +1332,6 @@ into working systems.</span>
           const firstLink = details.querySelector('a');
           if (firstLink) details.insertBefore(tags, firstLink);
           else details.append(tags);
-          if(id==='proj-006') details.insertBefore(document.getElementById('ragDemoTemplate').content.cloneNode(true),firstLink);
           const heading = details.querySelector('h5');
           if (heading) {
             const h3 = document.createElement('h3');
