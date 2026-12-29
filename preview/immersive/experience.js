@@ -45,7 +45,7 @@ const resetProperties=(element,keys)=>keys.forEach(key=>element?.style.removePro
 let observer;
 function clearArt(art) {
   art.classList.remove('immersive-flow-active');
-  resetProperties(art,['--chart-scale','--chart-opacity','--image-offset','--image-scale','--lagrange-progress','--lagrange-curve-offset','--leo-drive-first','--leo-drive-second']);
+  resetProperties(art,['--chart-scale','--chart-opacity','--image-offset','--image-scale','--lagrange-progress','--lagrange-curve-offset','--leo-drive-first']);
 }
 function update(){
   frame=0;
@@ -81,10 +81,9 @@ function update(){
       art.style.setProperty('--lagrange-curve-offset',(1-ease(clamp((progress-.30)/.70))).toFixed(3));
     }
     if(art.classList.contains('art-leo')){
-      // Scroll-directed cuts between the welcome screen and authentic gameplay stills.
+      // Scroll-directed transition from welcome to an authentic Sea to Sky screenshot.
       // No game engine, independent timer, media playback, or touch interception.
-      art.style.setProperty('--leo-drive-first',ease(clamp((progress-.24)/.29)).toFixed(3));
-      art.style.setProperty('--leo-drive-second',ease(clamp((progress-.62)/.32)).toFixed(3));
+      art.style.setProperty('--leo-drive-first',ease(clamp((progress-.24)/.48)).toFixed(3));
     }
     if(art.classList.contains('art-live')){
       art.style.setProperty('--image-scale',(1.035+.07*smooth).toFixed(3));

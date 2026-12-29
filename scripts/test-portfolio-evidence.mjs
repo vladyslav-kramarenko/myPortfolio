@@ -12,10 +12,11 @@ assert.ok(home.includes('href="/projects/operational-reporting"'));
 assert.ok(portfolio.includes('href="/projects/operational-reporting"'));
 assert.ok(home.includes('LAGRANGE INTERPOLATION'));
 assert.ok(home.includes('GAMEPLAY PREVIEW'));
-for(const path of ['leo-construction-drive-1.jpg','leo-construction-drive-2.jpg']){
+for(const path of ['leo-sea-welcome.webp','leo-sea-drive.webp']){
   assert.ok(home.includes('/media/screenshots/'+path));
   const bytes=await readFile('preview/media/screenshots/'+path);
-  assert.equal(bytes.readUInt16BE(0),0xffd8,'Expected original JPEG capture');
+  assert.equal(bytes.toString('ascii',0,4),'RIFF');
+  assert.equal(bytes.toString('ascii',8,12),'WEBP','Expected WebP screenshot');
 }
 const plot=home.match(/<path class="lagrange-curve" pathLength="1" d="([^"]+)"/)[1];
 const samples=[...plot.matchAll(/[ML]([\d.]+) ([\d.]+)/g)].map(m=>[Number(m[1]),Number(m[2])]);

@@ -107,8 +107,8 @@ try {
   await until("parseFloat(document.querySelector('.scene').style.getPropertyValue('--camera-scale'))>1",'Scroll camera did not advance');
   await evaluate("document.querySelector('.art-live').scrollIntoView({block:'center',behavior:'instant'})");
   await until("parseFloat(document.querySelector('.art-live').style.getPropertyValue('--image-scale'))>1.05",'Leo Racer screenshot motion missing');
-  await until("parseFloat(document.querySelector('.art-leo').style.getPropertyValue('--leo-drive-second'))===1",'Desktop Leo gameplay sequence did not settle');
-  await until("Array.from(document.querySelectorAll('.art-leo .leo-shot-drive')).every(img=>img.complete&&img.naturalWidth>0)",'Leo gameplay stills not loaded');
+  await until("parseFloat(document.querySelector('.art-leo').style.getPropertyValue('--leo-drive-first'))===1",'Desktop Leo gameplay sequence did not settle');
+  await until("Array.from(document.querySelectorAll('.art-leo .leo-scene img')).every(img=>img.complete&&img.naturalWidth===708&&img.naturalHeight===1210)",'Current portrait captures not loaded');
   const desktopLagTop=await evaluate("Math.round(document.querySelector('.art-lagrange').getBoundingClientRect().top+scrollY)");
   await evaluate(`window.scrollTo({top:${Math.round(desktopLagTop-900*.62)},behavior:'instant'})`);
   await until("parseFloat(document.querySelector('.art-lagrange').style.getPropertyValue('--lagrange-curve-offset'))>0 && parseFloat(document.querySelector('.art-lagrange').style.getPropertyValue('--lagrange-curve-offset'))<1",'Desktop Lagrange curve does not follow scroll');
@@ -143,12 +143,10 @@ try {
   await until("parseFloat(document.querySelector('.art-leo').style.getPropertyValue('--leo-drive-first'))===0",'Leo welcome does not remain visible on entry');
   await evaluate(`window.scrollTo({top:${Math.round(leoTop-leoHeight*.73)},behavior:'instant'})`);
   await until("parseFloat(document.querySelector('.art-leo').style.getPropertyValue('--leo-drive-first'))>0 && parseFloat(document.querySelector('.art-leo').style.getPropertyValue('--leo-drive-first'))<1",'Leo welcome-to-gameplay dissolve missing');
-  await evaluate(`window.scrollTo({top:${Math.round(leoTop-leoHeight*.62)},behavior:'instant'})`);
-  await until("parseFloat(document.querySelector('.art-leo').style.getPropertyValue('--leo-drive-first'))===1 && parseFloat(document.querySelector('.art-leo').style.getPropertyValue('--leo-drive-second'))<.1",'First gameplay frame missing');
   await evaluate(`window.scrollTo({top:${Math.round(leoTop-leoHeight*.40)},behavior:'instant'})`);
-  await until("parseFloat(document.querySelector('.art-leo').style.getPropertyValue('--leo-drive-second'))===1",'Second gameplay frame missing');
+  await until("parseFloat(document.querySelector('.art-leo').style.getPropertyValue('--leo-drive-first'))===1",'Gameplay view did not settle');
   await evaluate(`window.scrollTo({top:${Math.round(leoTop-leoHeight*.88)},behavior:'instant'})`);
-  await until("parseFloat(document.querySelector('.art-leo').style.getPropertyValue('--leo-drive-first'))===0 && parseFloat(document.querySelector('.art-leo').style.getPropertyValue('--leo-drive-second'))===0",'Leo sequence did not reverse');
+  await until("parseFloat(document.querySelector('.art-leo').style.getPropertyValue('--leo-drive-first'))===0",'Leo sequence did not reverse');
   // Scroll to the same geometry at three positions; the chart must be driven by scroll alone.
   const lagrangeTop=await evaluate("Math.round(document.querySelector('.art-lagrange').getBoundingClientRect().top+scrollY)");
   const lagrangeHeight=await evaluate("innerHeight");
@@ -167,7 +165,7 @@ try {
   await until("!document.documentElement.classList.contains('desk-motion')",'Mobile reduced motion not respected');
   assert.ok(await evaluate("getComputedStyle(document.querySelector('.scene')).transform==='none'"),'Phone still animated in reduced-motion mode');
   assert.equal(await evaluate("parseFloat(getComputedStyle(document.querySelector('.lagrange-curve')).strokeDashoffset)"),0,'Reduced-motion plot must show full curve');
-  assert.equal(await evaluate("Number(getComputedStyle(document.querySelector('.leo-shot-second')).opacity)"),0,'Reduced-motion Leo must show static welcome');
+  assert.equal(await evaluate("Number(getComputedStyle(document.querySelector('.leo-shot-drive')).opacity)"),0,'Reduced-motion Leo must show static welcome');
   // Reproduce an Android Chrome toolbar collapse/expansion at a constant layout width.
   // Cover both normal phone and "desktop site" (wide CSS viewport) modes.
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
@@ -205,7 +203,7 @@ try {
     const match=await send('DOM.querySelector',{nodeId,selector});
     assert.ok(match.nodeId,'Static fallback missing '+selector);
   }
-  console.log('IMMERSIVE PASS: desktop camera, public project scene, reverse scroll, reduced motion, 390px touch camera, paper, Leo welcome and two reversible gameplay stills, Lagrange knots and reversible curve, mobile reduced-motion, stable toolbar resize 390px/820px, fast swipe and reverse fold, no-JS content');
+  console.log('IMMERSIVE PASS: desktop camera, public project scene, reverse scroll, reduced motion, 390px touch camera, paper, Leo welcome and reversible Sea to Sky transition, Lagrange knots and reversible curve, mobile reduced-motion, stable toolbar resize 390px/820px, fast swipe and reverse fold, no-JS content');
 } finally {
   ws?.close();
   browser.kill('SIGKILL');
