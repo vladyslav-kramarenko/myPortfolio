@@ -1,0 +1,30 @@
+name: Immersive portfolio experiment
+on:
+  push:
+    branches: ['experiment/immersive-portfolio']
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify static staging and production packages
+        run: |
+          node scripts/build-staging.mjs
+          node scripts/build-production.mjs
+          node scripts/test-production-seo.mjs
+      - name: Check existing portfolio content and legacy routes
+        run: |
+          node scripts/test-portfolio.mjs
+          node scripts/test-portfolio-evidence.mjs
+          node scripts/test-old-portfolio-routes.mjs
+          node scripts/test-legacy-urls.mjs
+      - name: Browser regression — immersive experience
+        run: node scripts/test-immersive-experience.mjs
+      - name: Browser regression — existing typewriter
+        run: node scripts/test-mobile-paper-motion.mjs

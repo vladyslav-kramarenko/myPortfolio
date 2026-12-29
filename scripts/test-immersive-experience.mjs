@@ -1,0 +1,141 @@
+// Real Chromium acceptance test for the immersive experiment; no npm dependencies.
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve, extname, sep } from 'node:path';
+import { once } from 'node:events';
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const root = resolve('preview');
+const types = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'};
+const server = createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, 'http://localhost');
+    const file = resolve(root, '.'+(url.pathname==='/'?'/index.html':decodeURIComponent(url.pathname)));
+    if (!file.startsWith(root+sep)) throw Error('Invalid path');
+    const bytes = await readFile(file);
+    res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream'});
+    res.end(bytes);
+  } catch {res.writeHead(404);res.end();}
+});
+server.listen(0, '127.0.0.1');
+await once(server,'listening');
+
+const chromePath = ['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/google-chrome-stable']
+  .find(path => existsSync(path));
+assert.ok(chromePath,'No system Chrome/Chromium available for mobile motion regression');
+const chromeDir = await mkdtemp(join(tmpdir(),'paper-motion-'));
+const browser = spawn(chromePath, [
+  '--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage',
+  '--no-first-run','--disable-extensions','--remote-allow-origins=*',
+  '--remote-debugging-port=0','--user-data-dir='+chromeDir,'about:blank'
+], {stdio:'ignore'});
+
+let ws;
+try {
+  let pageSocket;
+  for (let attempt=0;attempt<250;attempt++) {
+    if (browser.exitCode !== null) throw Error('Chrome exited with '+browser.exitCode);
+    try {
+      const port = (await readFile(join(chromeDir, 'DevToolsActivePort'), 'utf8')).split('\n')[0];
+      const response = await fetch(`http://127.0.0.1:${port}/json`);
+      const targets = await response.json();
+      pageSocket = targets.find(t => t.type === 'page')?.webSocketDebuggerUrl;
+      if (pageSocket) break;
+    } catch {}
+    await sleep(120);
+  }
+  assert.ok(pageSocket,'Could not connect to the headless Chrome debugging endpoint');
+
+  ws = new WebSocket(pageSocket);
+  await new Promise((resolve,reject)=>{
+    ws.addEventListener('open',resolve,{once:true});
+    ws.addEventListener('error',reject,{once:true});
+  });
+  let nextId=0;
+  const pending=new Map();
+  ws.addEventListener('message',event=>{
+    const message=JSON.parse(event.data);
+    const request=pending.get(message.id);
+    if (!request) return;
+    pending.delete(message.id);
+    if(message.error)request.reject(Error(JSON.stringify(message.error)));
+    else request.resolve(message.result);
+  });
+  function send(method,params={}) {
+    return new Promise((resolve,reject)=>{
+      const id=++nextId;
+      pending.set(id,{resolve,reject});
+      ws.send(JSON.stringify({id,method,params}));
+    });
+  }
+  const errors=[];
+  ws.addEventListener('message',event=>{
+    const message=JSON.parse(event.data);
+    if(message.method==='Runtime.exceptionThrown') errors.push(message.params.exceptionDetails.text);
+  });
+  async function evaluate(expression) {
+    const response=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+    if(response.exceptionDetails) throw Error(JSON.stringify(response.exceptionDetails));
+    return response.result.value;
+  }
+  async function until(expression,message) {
+    for(let i=0;i<100;i++) {
+      if(await evaluate(expression))return;
+      await sleep(80);
+    }
+    throw Error(message);
+  }
+  const base='http://127.0.0.1:'+server.address().port+'/';
+  await send('Page.enable');
+  await send('Runtime.enable');
+  await send('Network.enable');
+  // External activity/analytics is irrelevant to this offline browser test.
+  await send('Network.setBlockedURLs',{urls:['https://*','http://raw.githubusercontent.com/*']});
+  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+  await send('Page.navigate',{url:base});
+  await until("document.documentElement.classList.contains('desk-motion')",'Desktop controller not initialized');
+  assert.equal(await evaluate("document.querySelector('.desk-project-link').getAttribute('href')"),'#projects');
+  assert.equal(await evaluate("document.querySelector('.desk-resume-link').getAttribute('href')"),'/resume');
+  assert.ok(await evaluate("document.querySelector('h1').getBoundingClientRect().width>0"));
+  assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'Desktop horizontal overflow');
+  await evaluate("window.scrollTo({top:Math.round(document.querySelector('.hero').offsetHeight*.35),behavior:'instant'})");
+  await until("parseFloat(document.querySelector('.scene').style.getPropertyValue('--camera-scale'))>1",'Scroll camera did not advance');
+  await evaluate("document.querySelector('.art-data').scrollIntoView({block:'center',behavior:'instant'})");
+  await until("document.querySelector('.art-data').classList.contains('immersive-flow-active')",'Reporting scene did not activate');
+  await evaluate("window.scrollTo({top:0,behavior:'instant'})");
+  await until("parseFloat(document.querySelector('.scene').style.getPropertyValue('--camera-scale'))===1",'Camera did not return to initial position');
+  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  await until("!document.documentElement.classList.contains('desk-motion')",'Reduced-motion preference not respected');
+  assert.ok(await evaluate("getComputedStyle(document.querySelector('.scene')).transform==='none'"),'Camera remains transformed under reduced motion');
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await send('Page.navigate',{url:base+'?mobile-test'});
+  await until("document.readyState==='complete' && !!document.querySelector('.desk-project-link')",'Mobile page unavailable');
+  assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'Mobile horizontal overflow');
+  assert.ok(await evaluate("document.querySelector('.desk-project-link').getBoundingClientRect().width>0"));
+  assert.ok(await evaluate("!document.documentElement.classList.contains('desk-motion')"));
+  assert.ok(await evaluate("document.querySelectorAll('#featuredProjects article').length>=3"));
+  assert.deepEqual(errors,[],'Unhandled browser exceptions');
+  // Disable scripts: statically published navigation and case descriptions remain present.
+  await send('Emulation.setScriptExecutionDisabled',{value:true});
+  await send('Page.navigate',{url:base+'?no-js'});
+  await sleep(500);
+  await send('DOM.enable');
+  const document=await send('DOM.getDocument');
+  const nodeId=document.root.nodeId;
+  for(const selector of ['h1','.desk-project-link','#projects','#featuredProjects article','#experience','#contact']){
+    const match=await send('DOM.querySelector',{nodeId,selector});
+    assert.ok(match.nodeId,'Static fallback missing '+selector);
+  }
+  console.log('IMMERSIVE PASS: desktop camera, workflow, reverse scroll, reduced motion, 390px mobile, no-JS content');
+} finally {
+  ws?.close();
+  browser.kill('SIGKILL');
+  server.close();
+  if(browser.exitCode===null && browser.signalCode===null) await Promise.race([once(browser,'exit'),sleep(2000)]);
+  await rm(chromeDir,{recursive:true,force:true,maxRetries:4,retryDelay:150});
+}
