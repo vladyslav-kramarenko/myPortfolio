@@ -140,6 +140,31 @@ try {
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await until("!document.documentElement.classList.contains('desk-motion')",'Mobile reduced motion not respected');
   assert.ok(await evaluate("getComputedStyle(document.querySelector('.scene')).transform==='none'"),'Phone still animated in reduced-motion mode');
+  // Reproduce an Android Chrome toolbar collapse/expansion at a constant layout width.
+  // Cover both normal phone and "desktop site" (wide CSS viewport) modes.
+  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+  for(const [width,height] of [[390,844],[820,1180]]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
+    await send('Page.navigate',{url:base+'?toolbar='+width});
+    await until("document.readyState==='complete' && document.documentElement.classList.contains('desk-motion') && !!document.querySelector('.desk-paper-bridge').style.getPropertyValue('--paper-left')",'Viewport fold not initialized');
+    const range=await evaluate(`(()=>{const h=innerHeight,top=document.querySelector('.desk-paper-bridge').getBoundingClientRect().top+scrollY;const start=Math.max(0,top-h*.94),end=Math.max(start+90,top-h*.48);return {start,end,mid:Math.round((start+end)/2)};})()`);
+    await evaluate(`window.scrollTo({top:${range.mid},behavior:'instant'})`);
+    await until("parseFloat(document.querySelector('.desk-paper-bridge').style.getPropertyValue('--paper-left'))>0.5 && parseFloat(document.querySelector('.desk-paper-bridge').style.getPropertyValue('--paper-left'))<30",'Fold not in intermediate perspective');
+    const intermediate=await evaluate("document.querySelector('.desk-paper-bridge').style.getPropertyValue('--paper-left')");
+    for(const nextHeight of [height-120,height+100,height]){
+      await send('Emulation.setDeviceMetricsOverride',{width,height:nextHeight,deviceScaleFactor:1,mobile:true});
+      await evaluate(`window.scrollTo({top:${range.mid},behavior:'instant'})`);
+      await sleep(180);
+      assert.equal(await evaluate("document.querySelector('.desk-paper-bridge').style.getPropertyValue('--paper-left')"),intermediate,`Paper perspective changed at fixed scrollY on ${width}px toolbar resize`);
+    }
+    await evaluate(`window.scrollTo({top:${Math.ceil(range.end+Math.max(150,height))},behavior:'instant'})`);
+    await until("document.querySelector('.desk-paper-bridge').style.getPropertyValue('--paper-left')==='0.00%'",'Fast swipe failed to settle flat paper');
+    await send('Emulation.setDeviceMetricsOverride',{width,height:height-160,deviceScaleFactor:1,mobile:true});
+    await sleep(180);
+    assert.equal(await evaluate("document.querySelector('.desk-paper-bridge').style.getPropertyValue('--paper-left')"),'0.00%','Flat paper returned to perspective during toolbar resize');
+    await evaluate(`window.scrollTo({top:${range.mid},behavior:'instant'})`);
+    await until("parseFloat(document.querySelector('.desk-paper-bridge').style.getPropertyValue('--paper-left'))>0.5",'Intentional reverse scroll did not fold paper');
+  }
   assert.deepEqual(errors,[],'Unhandled browser exceptions');
   // Disable scripts: statically published navigation and case descriptions remain present.
   await send('Emulation.setScriptExecutionDisabled',{value:true});
@@ -152,7 +177,7 @@ try {
     const match=await send('DOM.querySelector',{nodeId,selector});
     assert.ok(match.nodeId,'Static fallback missing '+selector);
   }
-  console.log('IMMERSIVE PASS: desktop camera, workflow, reverse scroll, reduced motion, 390px touch camera, paper, chart, RAG, image motion, mobile reduced-motion, no-JS content');
+  console.log('IMMERSIVE PASS: desktop camera, workflow, reverse scroll, reduced motion, 390px touch camera, paper, chart, RAG, image motion, mobile reduced-motion, stable toolbar resize 390px/820px, fast swipe and reverse fold, no-JS content');
 } finally {
   ws?.close();
   browser.kill('SIGKILL');

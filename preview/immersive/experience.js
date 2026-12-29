@@ -11,7 +11,34 @@ const root = document.documentElement;
 const clamp = (n,min=0,max=1) => Math.min(max,Math.max(min,n));
 const ease = n => n*n*(3-2*n);
 
-let frame=0,pointerX=0,pointerY=0,heroVisible=true,bridgeVisible=true;
+let frame=0,pointerX=0,pointerY=0,heroVisible=true;
+let track=null, lastPaper=-1;
+// Chrome's mobile address bar changes innerHeight without changing the document's scroll path.
+// The fold has one scroll range per layout width; never reset it on toolbar resize or visibility changes.
+function measureTrack(){
+  if(!bridge)return;
+  const width=root.clientWidth;
+  if(track&&track.width===width)return;
+  const height=innerHeight;
+  const top=bridge.getBoundingClientRect().top+scrollY;
+  const start=Math.max(0,top-height*.94);
+  const end=Math.max(start+90,top-height*.48);
+  track={width,start,end,height};
+  lastPaper=-1;
+}
+function updatePaper(){
+  if(!bridge)return;
+  measureTrack();
+  const progress=clamp((scrollY-track.start)/(track.end-track.start));
+  const eased=ease(progress);
+  if(eased===lastPaper)return;
+  lastPaper=eased;
+  const wide=track.width>=981;
+  const left=(wide?53:31)*(1-eased);
+  const right=(wide?83:69)+(wide?17:31)*eased;
+  bridge.style.setProperty('--paper-left',left.toFixed(2)+'%');
+  bridge.style.setProperty('--paper-right',right.toFixed(2)+'%');
+}
 let arts=[];
 const visibleArts=new Set();
 const resetProperties=(element,keys)=>keys.forEach(key=>element?.style.removeProperty(key));
@@ -23,7 +50,8 @@ function clearArt(art) {
 function update(){
   frame=0;
   if(document.hidden||!motion.matches)return;
-  const viewport=innerHeight;
+  measureTrack();
+  const viewport=track?.height??innerHeight;
   const wide=desktop.matches&&finePointer.matches;
   if(heroVisible&&hero&&scene){
     const rect=hero.getBoundingClientRect();
@@ -34,15 +62,8 @@ function update(){
     scene.style.setProperty('--camera-y',`${wide?pointerY*(1-progress)-progress*18:eased*48}px`);
     scene.style.setProperty('--camera-scale',(1+eased*(wide ? .055 : .14)).toFixed(3));
   }
-  if(bridgeVisible&&bridge){
-    const rect=bridge.getBoundingClientRect();
-    const progress=clamp((viewport*.94-rect.top)/(viewport*.46));
-    const eased=ease(progress);
-    const left=(wide?53:31)*(1-eased);
-    const right=(wide?83:69)+(wide?17:31)*eased;
-    bridge.style.setProperty('--paper-left',`${left.toFixed(2)}%`);
-    bridge.style.setProperty('--paper-right',`${right.toFixed(2)}%`);
-  }
+  // Always settle the fold, even after a fast swipe that skips the whole bridge.
+  updatePaper();
   for(const art of visibleArts){
     if(!art.isConnected)continue;
     const rect=art.getBoundingClientRect();
@@ -60,7 +81,7 @@ function update(){
   }
 }
 function schedule(){
-  if(!frame&&!document.hidden&&motion.matches&&(heroVisible||bridgeVisible||visibleArts.size)){
+  if(!frame&&!document.hidden&&motion.matches&&(heroVisible||bridge||visibleArts.size)){
     frame=requestAnimationFrame(update);
   }
 }
@@ -68,7 +89,7 @@ function resetCamera(){
   if(frame)cancelAnimationFrame(frame);
   frame=0;pointerX=pointerY=0;
   resetProperties(scene,['--camera-x','--camera-y','--camera-scale']);
-  resetProperties(bridge,['--paper-left','--paper-right']);
+  // Preserve paper geometry while switching pointer modes or when the app is backgrounded.
 }
 function bindArts(){
   if(!projects)return;
@@ -81,7 +102,11 @@ function bindArts(){
 }
 function configure(){
   root.classList.toggle('desk-motion',motion.matches);
-  resetCamera();
+  if(!motion.matches){
+    resetCamera();
+    resetProperties(bridge,['--paper-left','--paper-right']);
+    lastPaper=-1;
+  }
   bindArts();
   schedule();
 }
@@ -90,7 +115,6 @@ if('IntersectionObserver' in window){
     for(const entry of entries){
       const target=entry.target;
       if(target===hero)heroVisible=entry.isIntersecting;
-      else if(target===bridge)bridgeVisible=entry.isIntersecting;
       else if(arts.includes(target)){
         if(entry.isIntersecting){
           visibleArts.add(target);
@@ -104,7 +128,6 @@ if('IntersectionObserver' in window){
     schedule();
   },{threshold:[0,.25],rootMargin:'0px'});
   if(hero)observer.observe(hero);
-  if(bridge)observer.observe(bridge);
 }
 if(projects){
   // Existing script can rebuild cards from featured-projects.json.
@@ -113,6 +136,8 @@ if(projects){
 }
 addEventListener('scroll',schedule,{passive:true});
 addEventListener('resize',schedule,{passive:true});
+// Some Android browsers also resize the visual viewport without firing window.resize.
+window.visualViewport?.addEventListener('resize',schedule,{passive:true});
 hero?.addEventListener('pointermove',event=>{
   if(!finePointer.matches||event.pointerType==='touch'||!desktop.matches||!motion.matches)return;
   const rect=hero.getBoundingClientRect();
@@ -125,7 +150,7 @@ motion.addEventListener('change',configure);
 desktop.addEventListener('change',configure);
 finePointer.addEventListener('change',configure);
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){resetCamera();for(const art of arts)clearArt(art)}
+  if(document.hidden){if(frame)cancelAnimationFrame(frame);frame=0;pointerX=pointerY=0;for(const art of arts)clearArt(art)}
   else configure();
 });
 configure();
