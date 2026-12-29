@@ -149,8 +149,8 @@ try {
   await until("parseFloat(document.querySelector('.scene').style.getPropertyValue('--camera-scale'))>1",'Scroll camera did not advance');
   await evaluate("document.querySelector('.art-live').scrollIntoView({block:'center',behavior:'instant'})");
   await until("parseFloat(document.querySelector('.art-live').style.getPropertyValue('--image-scale'))>1.05",'Leo Racer screenshot motion missing');
-  await until("parseFloat(document.querySelector('.art-leo').style.getPropertyValue('--leo-drive-first'))===1",'Desktop Leo gameplay sequence did not settle');
-  await until("Array.from(document.querySelectorAll('.art-leo .leo-scene img')).every(img=>img.complete&&img.naturalWidth===708&&img.naturalHeight===1210)",'Current portrait captures not loaded');
+  await until("Number(document.querySelector('.art-leo').dataset.leoFrame)===54",'Desktop Leo gameplay sequence did not settle');
+  await until("document.querySelectorAll('.leo-film-strip').length===11&&Array.from(document.querySelectorAll('.leo-film-strip')).every(img=>img.complete&&img.naturalWidth===1600&&img.naturalHeight===400)",'Recorded gameplay strips not loaded');
   const desktopLagTop=await evaluate("Math.round(document.querySelector('.art-lagrange').getBoundingClientRect().top+scrollY)");
   await evaluate(`window.scrollTo({top:${Math.round(desktopLagTop-900*.62)},behavior:'instant'})`);
   await until("parseFloat(document.querySelector('.art-lagrange').style.getPropertyValue('--lagrange-curve-offset'))>0 && parseFloat(document.querySelector('.art-lagrange').style.getPropertyValue('--lagrange-curve-offset'))<1",'Desktop Lagrange curve does not follow scroll');
@@ -184,13 +184,13 @@ try {
   const leoTop=await evaluate("Math.round(document.querySelector('.art-leo').getBoundingClientRect().top+scrollY)");
   const leoHeight=await evaluate("innerHeight");
   await evaluate(`window.scrollTo({top:${Math.round(leoTop-leoHeight*.88)},behavior:'instant'})`);
-  await until("parseFloat(document.querySelector('.art-leo').style.getPropertyValue('--leo-drive-first'))===0",'Leo welcome does not remain visible on entry');
+  await until("Number(document.querySelector('.art-leo').dataset.leoFrame)===0",'Leo welcome does not remain visible on entry');
   await evaluate(`window.scrollTo({top:${Math.round(leoTop-leoHeight*.73)},behavior:'instant'})`);
-  await until("parseFloat(document.querySelector('.art-leo').style.getPropertyValue('--leo-drive-first'))>0 && parseFloat(document.querySelector('.art-leo').style.getPropertyValue('--leo-drive-first'))<1",'Leo welcome-to-gameplay dissolve missing');
+  await until("Number(document.querySelector('.art-leo').dataset.leoFrame)>5 && Number(document.querySelector('.art-leo').dataset.leoFrame)<45",'Leo recorded gameplay does not advance');
   await evaluate(`window.scrollTo({top:${Math.round(leoTop-leoHeight*.40)},behavior:'instant'})`);
-  await until("parseFloat(document.querySelector('.art-leo').style.getPropertyValue('--leo-drive-first'))===1",'Gameplay view did not settle');
+  await until("Number(document.querySelector('.art-leo').dataset.leoFrame)===54",'Gameplay view did not settle');
   await evaluate(`window.scrollTo({top:${Math.round(leoTop-leoHeight*.88)},behavior:'instant'})`);
-  await until("parseFloat(document.querySelector('.art-leo').style.getPropertyValue('--leo-drive-first'))===0",'Leo sequence did not reverse');
+  await until("Number(document.querySelector('.art-leo').dataset.leoFrame)===0",'Leo sequence did not reverse');
   // Scroll to the same geometry at three positions; the chart must be driven by scroll alone.
   const lagrangeTop=await evaluate("Math.round(document.querySelector('.art-lagrange').getBoundingClientRect().top+scrollY)");
   const lagrangeHeight=await evaluate("innerHeight");
@@ -210,7 +210,8 @@ try {
   await until("!document.documentElement.classList.contains('desk-motion')",'Mobile reduced motion not respected');
   assert.ok(await evaluate("getComputedStyle(document.querySelector('.scene')).transform==='none'"),'Phone still animated in reduced-motion mode');
   assert.equal(await evaluate("parseFloat(getComputedStyle(document.querySelector('.lagrange-curve')).strokeDashoffset)"),0,'Reduced-motion plot must show full curve');
-  assert.equal(await evaluate("Number(getComputedStyle(document.querySelector('.leo-shot-drive')).opacity)"),0,'Reduced-motion Leo must show static welcome');
+  assert.equal(await evaluate("Number(getComputedStyle(document.querySelector('.leo-film-strip[data-sheet=\"0\"]')).opacity)"),1,'Reduced-motion Leo must show static welcome');
+  assert.equal(await evaluate("document.querySelector('.art-leo').dataset.leoFrame"),'0');
   assert.ok(await evaluate("Array.from(document.querySelectorAll('.industry-scene')).every(e=>getComputedStyle(e).getPropertyValue('--industry-progress').trim()==='1')"),'Reduced-motion industry scenes must be complete');
   assert.equal(await evaluate("document.querySelector('.prolisok-orbit').dataset.orbitFrame"),'0');
   assert.equal(await evaluate("document.querySelector('.justcat-preview').dataset.videoFrame"),'0');
@@ -249,7 +250,7 @@ try {
   await send('DOM.enable');
   const document=await send('DOM.getDocument');
   const nodeId=document.root.nodeId;
-  for(const selector of ['h1','.desk-project-link','#projects','#featuredProjects article','.lagrange-curve','.leo-shot-welcome','#experience','.industry-siding','.industry-resort','.industry-building','.justcat-preview','.justcat-strip[data-sheet="0"]','.industry-fuel','#contact']){
+  for(const selector of ['h1','.desk-project-link','#projects','#featuredProjects article','.lagrange-curve','.leo-film-strip[data-sheet="0"]','#experience','.industry-siding','.industry-resort','.industry-building','.justcat-preview','.justcat-strip[data-sheet="0"]','.industry-fuel','#contact']){
     const match=await send('DOM.querySelector',{nodeId,selector});
     assert.ok(match.nodeId,'Static fallback missing '+selector);
   }

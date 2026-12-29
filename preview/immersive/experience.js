@@ -51,7 +51,8 @@ const resetProperties=(element,keys)=>keys.forEach(key=>element?.style.removePro
 let observer;
 function clearArt(art) {
   art.classList.remove('immersive-flow-active');
-  resetProperties(art,['--chart-scale','--chart-opacity','--image-offset','--image-scale','--lagrange-progress','--lagrange-curve-offset','--leo-drive-first']);
+  resetProperties(art,['--chart-scale','--chart-opacity','--image-offset','--image-scale','--lagrange-progress','--lagrange-curve-offset','--leo-drive-first','--leo-x']);
+  if(art.classList.contains('art-leo')){art.dataset.leoFrame='0';art.dataset.leoSheet='0'}
 }
 function update(){
   frame=0;
@@ -114,9 +115,15 @@ function update(){
       art.style.setProperty('--lagrange-curve-offset',(1-ease(clamp((progress-.30)/.70))).toFixed(3));
     }
     if(art.classList.contains('art-leo')){
-      // Scroll-directed transition from welcome to an authentic Sea to Sky screenshot.
-      // No game engine, independent timer, media playback, or touch interception.
-      art.style.setProperty('--leo-drive-first',ease(clamp((progress-.24)/.48)).toFixed(3));
+      // Scrub the actual recorded start and gameplay, not a video player or engine.
+      const index=Math.round(clamp((progress-.15)/.85)*54), sheet=Math.floor(index/5);
+      const image=art.querySelector('.leo-film-strip[data-sheet="'+sheet+'"]');
+      if(image?.complete&&image.naturalWidth){
+        art.dataset.leoFrame=String(index);
+        art.dataset.leoSheet=String(sheet);
+        art.style.setProperty('--leo-x',(-20*(index%5))+'%');
+        art.style.setProperty('--leo-drive-first',ease(clamp(index/6)).toFixed(3));
+      }
     }
     if(art.classList.contains('art-live')){
       art.style.setProperty('--image-scale',(1.035+.07*smooth).toFixed(3));
@@ -140,6 +147,7 @@ function bindArts(){
   for(const art of arts){observer?.unobserve(art);clearArt(art)}
   visibleArts.clear();
   arts=[...projects.querySelectorAll('.art-data,.art-rag,.art-live,.art-lagrange')];
+  for(const art of arts)for(const image of art.querySelectorAll('.leo-film-strip'))image.addEventListener('load',schedule,{once:true});
   if(observer)for(const art of arts)observer.observe(art);
   else for(const art of arts)visibleArts.add(art);
   schedule();

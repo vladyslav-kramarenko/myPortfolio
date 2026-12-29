@@ -12,7 +12,7 @@ assert.ok(home.includes('href="/projects/operational-reporting"'));
 assert.ok(portfolio.includes('href="/projects/operational-reporting"'));
 assert.ok(home.includes('LAGRANGE INTERPOLATION'));
 assert.ok(home.includes('GAMEPLAY PREVIEW'));
-for(const path of ['leo-sea-welcome.webp','leo-sea-drive.webp']){
+for(const path of Array.from({length:11},(_,i)=>`leo-drive-film-${i}.webp`)){
   assert.ok(home.includes('/media/screenshots/'+path));
   const bytes=await readFile('preview/media/screenshots/'+path);
   assert.equal(bytes.toString('ascii',0,4),'RIFF');
