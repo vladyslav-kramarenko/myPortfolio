@@ -143,3 +143,6 @@ body .featured-grid .art-leo .visual-label {z-index:3;pointer-events:none}
 @media(prefers-reduced-motion:reduce){
   .art-leo .leo-shot-drive{opacity:0!important}
 }
+
+/* Gameplay camera follows the bus; crop sky rather than the vehicle on wide cards. */
+body .featured-grid .art-leo .leo-shot-drive {object-position:center bottom;transform-origin:50% 87%}
