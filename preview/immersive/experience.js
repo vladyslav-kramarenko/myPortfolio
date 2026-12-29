@@ -1,4 +1,5 @@
-// Progressive enhancement. No rendering loop, new dependencies or scroll interception.
+// Progressive scroll-driven enhancement on desktop, tablet and phone.
+// Only schedule work on scroll, pointer movement, viewport changes or scene entry.
 const hero = document.querySelector('.hero');
 const scene = hero?.querySelector('.scene');
 const bridge = document.querySelector('.desk-paper-bridge');
@@ -6,106 +7,125 @@ const projects = document.getElementById('featuredProjects');
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
 const desktop = matchMedia('(min-width: 981px)');
 const finePointer = matchMedia('(pointer: fine) and (hover: hover)');
-const clamp = (n, min = 0, max = 1) => Math.min(max, Math.max(min, n));
-
-let frame = 0, pointerX = 0, pointerY = 0;
-let heroVisible = true, bridgeVisible = true;
 const root = document.documentElement;
+const clamp = (n,min=0,max=1) => Math.min(max,Math.max(min,n));
+const ease = n => n*n*(3-2*n);
 
-function update() {
-  frame = 0;
-  if (document.hidden || !motion.matches || !desktop.matches || !hero || !scene || !bridge) return;
-  const viewport = innerHeight;
-  if (heroVisible) {
-    const rect = hero.getBoundingClientRect();
-    const progress = clamp(-rect.top / Math.max(1,rect.height * .75));
-    scene.style.setProperty('--camera-x', `${pointerX * (1-progress)}px`);
-    scene.style.setProperty('--camera-y', `${pointerY * (1-progress) - progress*18}px`);
-    scene.style.setProperty('--camera-scale', (1 + progress*.055).toFixed(3));
+let frame=0,pointerX=0,pointerY=0,heroVisible=true,bridgeVisible=true;
+let arts=[];
+const visibleArts=new Set();
+const resetProperties=(element,keys)=>keys.forEach(key=>element?.style.removeProperty(key));
+let observer;
+function clearArt(art) {
+  art.classList.remove('immersive-flow-active');
+  resetProperties(art,['--chart-scale','--chart-opacity','--image-offset','--image-scale']);
+}
+function update(){
+  frame=0;
+  if(document.hidden||!motion.matches)return;
+  const viewport=innerHeight;
+  const wide=desktop.matches&&finePointer.matches;
+  if(heroVisible&&hero&&scene){
+    const rect=hero.getBoundingClientRect();
+    const progress=clamp(-rect.top/Math.max(1,rect.height*(wide ? .75 : .62)));
+    const eased=ease(progress);
+    // On touch devices, keep a stronger, slower camera drift as the page scrolls.
+    scene.style.setProperty('--camera-x',`${wide?pointerX*(1-progress):0}px`);
+    scene.style.setProperty('--camera-y',`${wide?pointerY*(1-progress)-progress*18:eased*48}px`);
+    scene.style.setProperty('--camera-scale',(1+eased*(wide ? .055 : .14)).toFixed(3));
   }
-  if (bridgeVisible) {
-    const rect = bridge.getBoundingClientRect();
-    const progress = clamp((viewport*.94 - rect.top) / (viewport*.48));
-    const eased = progress*progress*(3-2*progress);
-    const left = 53*(1-eased), right = 83+17*eased;
-    bridge.style.setProperty('--paper-left', `${left.toFixed(2)}%`);
-    bridge.style.setProperty('--paper-right', `${right.toFixed(2)}%`);
+  if(bridgeVisible&&bridge){
+    const rect=bridge.getBoundingClientRect();
+    const progress=clamp((viewport*.94-rect.top)/(viewport*.46));
+    const eased=ease(progress);
+    const left=(wide?53:31)*(1-eased);
+    const right=(wide?83:69)+(wide?17:31)*eased;
+    bridge.style.setProperty('--paper-left',`${left.toFixed(2)}%`);
+    bridge.style.setProperty('--paper-right',`${right.toFixed(2)}%`);
+  }
+  for(const art of visibleArts){
+    if(!art.isConnected)continue;
+    const rect=art.getBoundingClientRect();
+    // A card's visible progress is tied to actual scrolling, not a one-time timer.
+    const progress=clamp((viewport*.93-rect.top)/Math.max(1,viewport*.48));
+    const smooth=ease(progress);
+    if(art.classList.contains('art-data')){
+      art.style.setProperty('--chart-scale',(.2+.8*smooth).toFixed(3));
+      art.style.setProperty('--chart-opacity',(.6+.4*smooth).toFixed(3));
+    }
+    if(art.classList.contains('art-live')){
+      art.style.setProperty('--image-scale',(1.035+.07*smooth).toFixed(3));
+      art.style.setProperty('--image-offset',`${(smooth-.5)*10}px`);
+    }
   }
 }
-function schedule() {
-  if (!frame && !document.hidden && motion.matches && desktop.matches && (heroVisible || bridgeVisible)) {
-    frame = requestAnimationFrame(update);
+function schedule(){
+  if(!frame&&!document.hidden&&motion.matches&&(heroVisible||bridgeVisible||visibleArts.size)){
+    frame=requestAnimationFrame(update);
   }
 }
-function resetCamera() {
-  if (frame) cancelAnimationFrame(frame);
-  frame = 0; pointerX = pointerY = 0;
-  ['--camera-x','--camera-y','--camera-scale'].forEach(key => scene?.style.removeProperty(key));
-  ['--paper-left','--paper-right'].forEach(key => bridge?.style.removeProperty(key));
+function resetCamera(){
+  if(frame)cancelAnimationFrame(frame);
+  frame=0;pointerX=pointerY=0;
+  resetProperties(scene,['--camera-x','--camera-y','--camera-scale']);
+  resetProperties(bridge,['--paper-left','--paper-right']);
 }
-function configure() {
-  root.classList.toggle('desk-motion', motion.matches && desktop.matches);
-  resetCamera();
+function bindArts(){
+  if(!projects)return;
+  for(const art of arts){observer?.unobserve(art);clearArt(art)}
+  visibleArts.clear();
+  arts=[...projects.querySelectorAll('.art-data,.art-rag,.art-live')];
+  if(observer)for(const art of arts)observer.observe(art);
+  else for(const art of arts)visibleArts.add(art);
   schedule();
 }
-if (hero && scene && bridge) {
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.target === hero) heroVisible = entry.isIntersecting;
-        if (entry.target === bridge) bridgeVisible = entry.isIntersecting;
+function configure(){
+  root.classList.toggle('desk-motion',motion.matches);
+  resetCamera();
+  bindArts();
+  schedule();
+}
+if('IntersectionObserver' in window){
+  observer=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      const target=entry.target;
+      if(target===hero)heroVisible=entry.isIntersecting;
+      else if(target===bridge)bridgeVisible=entry.isIntersecting;
+      else if(arts.includes(target)){
+        if(entry.isIntersecting){
+          visibleArts.add(target);
+          if(entry.intersectionRatio>=.25&&motion.matches&&!document.hidden)target.classList.add('immersive-flow-active');
+        }else{
+          visibleArts.delete(target);
+          clearArt(target);
+        }
       }
-      schedule();
-    },{rootMargin:'100px 0px'});
-    observer.observe(hero); observer.observe(bridge);
-  }
-  addEventListener('scroll',schedule,{passive:true});
-  addEventListener('resize',schedule,{passive:true});
-  hero.addEventListener('pointermove',event => {
-    if (!finePointer.matches || event.pointerType === 'touch' || !desktop.matches || !motion.matches) return;
-    const rect = hero.getBoundingClientRect();
-    pointerX = clamp((event.clientX-rect.left)/rect.width-.5,-.5,.5)*12;
-    pointerY = clamp((event.clientY-rect.top)/rect.height-.5,-.5,.5)*8;
+    }
     schedule();
-  },{passive:true});
-  hero.addEventListener('pointerleave',()=>{pointerX=pointerY=0;schedule()});
-  motion.addEventListener('change',configure);
-  desktop.addEventListener('change',configure);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)resetCamera();else schedule()});
-  configure();
+  },{threshold:[0,.25],rootMargin:'0px'});
+  if(hero)observer.observe(hero);
+  if(bridge)observer.observe(bridge);
 }
-
-// Featured cards are recreated from featured-projects.json by the existing script.
-// Rebind to the actual rendered node but play at most once per page navigation.
-if (projects && 'IntersectionObserver' in window) {
-  let observed = null, played = false;
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting || played || entry.target !== observed || !motion.matches || document.hidden) continue;
-      played=true;
-      entry.target.classList.add('immersive-flow-active');
-      observer.disconnect();
-      mutations.disconnect();
-    }
-  },{threshold:.35});
-  function bind() {
-    if (played) return;
-    const next = projects.querySelector('.art-data');
-    if (next === observed) return;
-    if (observed) observer.unobserve(observed);
-    observed = next;
-    if (observed) observer.observe(observed);
-  }
-  const mutations = new MutationObserver(bind);
+if(projects){
+  // Existing script can rebuild cards from featured-projects.json.
+  const mutations=new MutationObserver(bindArts);
   mutations.observe(projects,{childList:true});
-  bind();
-  // A reduced-motion change or a tab becoming visible can occur without crossing the threshold.
-  function refresh() {
-    if (!played && observed && motion.matches && !document.hidden) {
-      observer.unobserve(observed);
-      observer.observe(observed);
-    }
-  }
-  motion.addEventListener('change',refresh);
-  document.addEventListener('visibilitychange',refresh);
 }
+addEventListener('scroll',schedule,{passive:true});
+addEventListener('resize',schedule,{passive:true});
+hero?.addEventListener('pointermove',event=>{
+  if(!finePointer.matches||event.pointerType==='touch'||!desktop.matches||!motion.matches)return;
+  const rect=hero.getBoundingClientRect();
+  pointerX=clamp((event.clientX-rect.left)/rect.width-.5,-.5,.5)*12;
+  pointerY=clamp((event.clientY-rect.top)/rect.height-.5,-.5,.5)*8;
+  schedule();
+},{passive:true});
+hero?.addEventListener('pointerleave',()=>{pointerX=pointerY=0;schedule()});
+motion.addEventListener('change',configure);
+desktop.addEventListener('change',configure);
+finePointer.addEventListener('change',configure);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){resetCamera();for(const art of arts)clearArt(art)}
+  else configure();
+});
+configure();

@@ -37,45 +37,67 @@ body .desk-hero-actions a:focus-visible {outline:2px solid #f7deae; outline-offs
 }
 body .portfolio-sections>#projects {margin-top:0}
 body .portfolio-sections>#projects::after {display:none}
-@media (min-width:981px) and (prefers-reduced-motion:no-preference) {
+@media (prefers-reduced-motion:no-preference) {
   .desk-motion .hero .scene {
     transform:translate3d(var(--camera-x,0px),var(--camera-y,0px),0) scale(var(--camera-scale,1));
     transform-origin:50% 56%;
   }
 }
 @media (max-width:980px) {
-  .desk-paper-bridge {height:27px;margin:12px 3px -4px}
+  .desk-paper-bridge {height:70px;margin:12px 3px -4px}
+  /* Keep the physical image inside the phone viewport even at the closest camera position. */
+  .desk-motion .hero .scene-wrap {clip-path:inset(-90px 0 -80px 0)}
 }
 @media (max-width:700px){
   .desk-hero-actions {margin-top:12px;gap:8px 14px}
   .desk-hero-actions a {font-size:12px;gap:8px}
   .desk-project-link {padding:8px 12px!important}
-  .desk-paper-bridge {height:20px;margin:8px 0 -1px}
+  .desk-paper-bridge {height:64px;margin:8px 0 -1px}
 }
-/* Illustrative workflow: only play once on entry, no canvas or new assets. */
-.immersive-flow-active .pipeline-flow span {
-  animation:desk-node 1.65s ease both;
+/* Each scene responds to scroll direction and stops drawing outside the viewport.
+   Keep labels and text fully readable; animate only illustrative visual layers. */
+.desk-motion .art-data .pipeline-chart i {
+  transform-origin:bottom;
+  transform:scaleY(var(--chart-scale,1));
+  opacity:var(--chart-opacity,1);
 }
-.immersive-flow-active .pipeline-flow span:nth-child(3){animation-delay:.48s}
-.immersive-flow-active .pipeline-flow span:nth-child(5){animation-delay:.96s}
-.immersive-flow-active .pipeline-flow b {position:relative}
-.immersive-flow-active .pipeline-flow b::after {
-  content:"";position:absolute;top:calc(50% - 2px);left:-5px;width:4px;height:4px;
-  border-radius:50%;background:#d6ffdc;box-shadow:0 0 7px #b2ffdc;
-  animation:desk-signal .6s .35s ease-out both;
+.desk-motion .art-live .live-project-img {
+  transform:translate3d(0,var(--image-offset,0px),0) scale(var(--image-scale,1));
+  transform-origin:center;
 }
-.immersive-flow-active .pipeline-flow b:nth-child(4)::after{animation-delay:.84s}
-.immersive-flow-active .pipeline-chart i{
-  transform-origin:bottom;animation:desk-chart .7s 1.25s cubic-bezier(.18,.8,.2,1) both;
+.immersive-flow-active .pipeline-flow span,
+.immersive-flow-active .rag-flow span {
+  animation:desk-node 1.55s ease both;
 }
-.immersive-flow-active .pipeline-chart i:nth-child(2n){animation-delay:1.4s}
+.immersive-flow-active .pipeline-flow span:nth-child(3),
+.immersive-flow-active .rag-flow span:nth-child(3){animation-delay:.38s}
+.immersive-flow-active .pipeline-flow span:nth-child(5),
+.immersive-flow-active .rag-flow span:nth-child(5){animation-delay:.78s}
+.immersive-flow-active .pipeline-flow b,
+.immersive-flow-active .rag-flow b {position:relative}
+.immersive-flow-active .pipeline-flow b::after,
+.immersive-flow-active .rag-flow b::after {
+  content:"";position:absolute;top:calc(50% - 3px);left:-5px;width:6px;height:6px;
+  border-radius:50%;background:#d6ffdc;box-shadow:0 0 10px 2px #b2ffdc;
+  animation:desk-signal .8s .2s ease-out 2 both;
+}
+.immersive-flow-active .pipeline-flow b:nth-child(4)::after,
+.immersive-flow-active .rag-flow b:nth-child(4)::after{animation-delay:.58s}
+.immersive-flow-active .rag-document-lines i {
+  transform-origin:left center;animation:desk-document .7s ease both;
+}
+.immersive-flow-active .rag-document-lines i:nth-child(2){animation-delay:.24s}
+.immersive-flow-active .rag-document-lines i:nth-child(3){animation-delay:.48s}
 @keyframes desk-node {
   0%,100% {border-color:#74dde16e;box-shadow:0 9px 20px #0002}
-  22%,50% {border-color:#a8e9ca;box-shadow:0 0 16px #66d7b750}
+  20%,50% {border-color:#c0ffe1;box-shadow:0 0 20px #66d7b790;background:#205c58;transform:translateY(-3px)}
 }
-@keyframes desk-signal {0%{opacity:0;transform:translateX(-4px)} 30%{opacity:1} 85%{opacity:1} 100%{opacity:0;transform:translateX(16px)}}
-@keyframes desk-chart {from{transform:scaleY(.12);opacity:.55} to{transform:scaleY(1);opacity:1}}
+@keyframes desk-signal {0%{opacity:0;transform:translateX(-4px)} 20%{opacity:1} 85%{opacity:1} 100%{opacity:0;transform:translateX(18px)}}
+@keyframes desk-document {from{transform:scaleX(.2);opacity:.35} 70%{transform:scaleX(1);background:#79dedd} to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){
   .desk-paper-fold{clip-path:none}
-  .immersive-flow-active .pipeline-flow span,.immersive-flow-active .pipeline-flow b::after,.immersive-flow-active .pipeline-chart i {animation:none!important}
+  .desk-motion .hero .scene,.desk-motion .art-data .pipeline-chart i,.desk-motion .art-live .live-project-img{transform:none!important}
+  .immersive-flow-active .pipeline-flow span,.immersive-flow-active .rag-flow span,
+  .immersive-flow-active .pipeline-flow b::after,.immersive-flow-active .rag-flow b::after,
+  .immersive-flow-active .rag-document-lines i {animation:none!important}
 }

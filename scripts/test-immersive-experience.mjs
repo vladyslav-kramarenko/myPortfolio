@@ -113,12 +113,33 @@ try {
   await until("!document.documentElement.classList.contains('desk-motion')",'Reduced-motion preference not respected');
   assert.ok(await evaluate("getComputedStyle(document.querySelector('.scene')).transform==='none'"),'Camera remains transformed under reduced motion');
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
   await send('Page.navigate',{url:base+'?mobile-test'});
-  await until("document.readyState==='complete' && !!document.querySelector('.desk-project-link')",'Mobile page unavailable');
+  await until("document.readyState==='complete' && document.documentElement.classList.contains('desk-motion')",'Mobile motion controller unavailable');
   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'Mobile horizontal overflow');
   assert.ok(await evaluate("document.querySelector('.desk-project-link').getBoundingClientRect().width>0"));
-  assert.ok(await evaluate("!document.documentElement.classList.contains('desk-motion')"));
   assert.ok(await evaluate("document.querySelectorAll('#featuredProjects article').length>=3"));
+  await evaluate("window.scrollTo({top:Math.round(document.querySelector('.hero').offsetHeight*.42),behavior:'instant'})");
+  await until("parseFloat(document.querySelector('.scene').style.getPropertyValue('--camera-scale'))>1.03",'Phone camera does not animate on scroll');
+  assert.ok(await evaluate("getComputedStyle(document.querySelector('.scene')).transform!=='none'"),'Phone camera transform not rendered');
+  assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'Mobile camera causes horizontal overflow');
+  await until("!!document.querySelector('.desk-paper-bridge').style.getPropertyValue('--paper-left')",'Paper transition not updated on phone');
+  const before=await evaluate("parseFloat(document.querySelector('.desk-paper-bridge').style.getPropertyValue('--paper-left'))");
+  await evaluate("window.scrollTo({top:Math.max(0,scrollY+document.querySelector('.desk-paper-bridge').getBoundingClientRect().top-innerHeight*.42),behavior:'instant'})");
+  await until("parseFloat(document.querySelector('.desk-paper-bridge').style.getPropertyValue('--paper-left'))<.5",'Paper transition does not unfold on phone');
+  assert.ok(before>=0);
+  await evaluate("window.scrollTo({top:Math.max(0,scrollY+document.querySelector('.art-data').getBoundingClientRect().top-innerHeight*.79),behavior:'instant'})");
+  await until("parseFloat(document.querySelector('.art-data').style.getPropertyValue('--chart-scale'))>0 && parseFloat(document.querySelector('.art-data').style.getPropertyValue('--chart-scale'))<.85",'Chart does not animate on phone');
+  await evaluate("document.querySelector('.art-data').scrollIntoView({block:'center',behavior:'instant'})");
+  await until("parseFloat(document.querySelector('.art-data').style.getPropertyValue('--chart-scale'))>.95",'Chart does not complete on phone');
+  await evaluate("document.querySelector('.art-rag').scrollIntoView({block:'center',behavior:'instant'})");
+  await until("document.querySelector('.art-rag').classList.contains('immersive-flow-active')",'RAG flow does not animate on phone');
+  await evaluate("document.querySelector('.art-live').scrollIntoView({block:'center',behavior:'instant'})");
+  await until("parseFloat(document.querySelector('.art-live').style.getPropertyValue('--image-scale'))>1.05",'Leo Racer image has no scroll motion on phone');
+  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  await until("!document.documentElement.classList.contains('desk-motion')",'Mobile reduced motion not respected');
+  assert.ok(await evaluate("getComputedStyle(document.querySelector('.scene')).transform==='none'"),'Phone still animated in reduced-motion mode');
   assert.deepEqual(errors,[],'Unhandled browser exceptions');
   // Disable scripts: statically published navigation and case descriptions remain present.
   await send('Emulation.setScriptExecutionDisabled',{value:true});
@@ -131,7 +152,7 @@ try {
     const match=await send('DOM.querySelector',{nodeId,selector});
     assert.ok(match.nodeId,'Static fallback missing '+selector);
   }
-  console.log('IMMERSIVE PASS: desktop camera, workflow, reverse scroll, reduced motion, 390px mobile, no-JS content');
+  console.log('IMMERSIVE PASS: desktop camera, workflow, reverse scroll, reduced motion, 390px touch camera, paper, chart, RAG, image motion, mobile reduced-motion, no-JS content');
 } finally {
   ws?.close();
   browser.kill('SIGKILL');
