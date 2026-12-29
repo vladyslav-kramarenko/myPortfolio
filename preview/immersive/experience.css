@@ -128,3 +128,18 @@ body .art-lagrange .visual-label {font-size:clamp(9px,1vw,11px);letter-spacing:.
 .lagrange-equation sub {font-size:.7em}
 @media(max-width:700px){body .featured-grid .art-lagrange{padding:10px 12px 9px}}
 @media(prefers-reduced-motion:reduce){.lagrange-point{opacity:1}.lagrange-curve{stroke-dashoffset:0}}
+
+/* Scroll-scrubbed gameplay stills from Leo Racer's own documented captures.
+   The welcome remains the static/no-JS/reduced-motion image. */
+body .featured-grid .art-leo {position:relative;isolation:isolate;background:#163732}
+body .featured-grid .art-leo .live-project-img {
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center;pointer-events:none;
+}
+.art-leo .leo-shot-welcome {z-index:0}
+.art-leo .leo-shot-first {z-index:1;opacity:var(--leo-drive-first,0)}
+.art-leo .leo-shot-second {z-index:2;opacity:var(--leo-drive-second,0)}
+body .featured-grid .art-leo .visual-label {z-index:3;pointer-events:none}
+@media(prefers-reduced-motion:reduce){
+  .art-leo .leo-shot-drive{opacity:0!important}
+}
