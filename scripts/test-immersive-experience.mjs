@@ -107,6 +107,9 @@ try {
   await until("parseFloat(document.querySelector('.scene').style.getPropertyValue('--camera-scale'))>1",'Scroll camera did not advance');
   await evaluate("document.querySelector('.art-live').scrollIntoView({block:'center',behavior:'instant'})");
   await until("parseFloat(document.querySelector('.art-live').style.getPropertyValue('--image-scale'))>1.05",'Leo Racer screenshot motion missing');
+  const desktopLagTop=await evaluate("Math.round(document.querySelector('.art-lagrange').getBoundingClientRect().top+scrollY)");
+  await evaluate(`window.scrollTo({top:${Math.round(desktopLagTop-900*.62)},behavior:'instant'})`);
+  await until("parseFloat(document.querySelector('.art-lagrange').style.getPropertyValue('--lagrange-curve-offset'))>0 && parseFloat(document.querySelector('.art-lagrange').style.getPropertyValue('--lagrange-curve-offset'))<1",'Desktop Lagrange curve does not follow scroll');
   await evaluate("window.scrollTo({top:0,behavior:'instant'})");
   await until("parseFloat(document.querySelector('.scene').style.getPropertyValue('--camera-scale'))===1",'Camera did not return to initial position');
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
@@ -132,11 +135,24 @@ try {
 
   await evaluate("document.querySelector('.art-live').scrollIntoView({block:'center',behavior:'instant'})");
   await until("parseFloat(document.querySelector('.art-live').style.getPropertyValue('--image-scale'))>1.05",'Leo Racer image has no scroll motion on phone');
-  await evaluate("document.querySelector('[data-project-id=\"numerical-methods\"] .art-live').scrollIntoView({block:'center',behavior:'instant'})");
-  await until("parseFloat(document.querySelector('[data-project-id=\"numerical-methods\"] .art-live').style.getPropertyValue('--image-scale'))>1.05",'Numerical Methods image has no scroll motion on phone');
+  // Scroll to the same geometry at three positions; the chart must be driven by scroll alone.
+  const lagrangeTop=await evaluate("Math.round(document.querySelector('.art-lagrange').getBoundingClientRect().top+scrollY)");
+  const lagrangeHeight=await evaluate("innerHeight");
+  await evaluate(`window.scrollTo({top:${Math.round(lagrangeTop-lagrangeHeight*.85)},behavior:'instant'})`);
+  await until("parseFloat(document.querySelector('.art-lagrange').style.getPropertyValue('--lagrange-progress'))>0 && parseFloat(document.querySelector('.art-lagrange').style.getPropertyValue('--lagrange-progress'))<1",'Lagrange knots do not reveal on phone');
+  await evaluate(`window.scrollTo({top:${Math.round(lagrangeTop-lagrangeHeight*.62)},behavior:'instant'})`);
+  await until("parseFloat(document.querySelector('.art-lagrange').style.getPropertyValue('--lagrange-curve-offset'))>0 && parseFloat(document.querySelector('.art-lagrange').style.getPropertyValue('--lagrange-curve-offset'))<1",'Lagrange curve not partially drawn');
+  const partialCurve=await evaluate("parseFloat(document.querySelector('.art-lagrange').style.getPropertyValue('--lagrange-curve-offset'))");
+  await evaluate(`window.scrollTo({top:${Math.round(lagrangeTop-lagrangeHeight*.40)},behavior:'instant'})`);
+  await until("parseFloat(document.querySelector('.art-lagrange').style.getPropertyValue('--lagrange-curve-offset'))===0",'Lagrange curve not complete');
+  await evaluate(`window.scrollTo({top:${Math.round(lagrangeTop-lagrangeHeight*.62)},behavior:'instant'})`);
+  await until(`Math.abs(parseFloat(document.querySelector('.art-lagrange').style.getPropertyValue('--lagrange-curve-offset'))-${partialCurve})<.03`,'Lagrange did not reverse with scroll');
+  assert.equal(await evaluate("document.querySelectorAll('.art-lagrange input,.art-lagrange button').length"),0);
+  assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'Lagrange diagram overflow');
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await until("!document.documentElement.classList.contains('desk-motion')",'Mobile reduced motion not respected');
   assert.ok(await evaluate("getComputedStyle(document.querySelector('.scene')).transform==='none'"),'Phone still animated in reduced-motion mode');
+  assert.equal(await evaluate("parseFloat(getComputedStyle(document.querySelector('.lagrange-curve')).strokeDashoffset)"),0,'Reduced-motion plot must show full curve');
   // Reproduce an Android Chrome toolbar collapse/expansion at a constant layout width.
   // Cover both normal phone and "desktop site" (wide CSS viewport) modes.
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
@@ -170,11 +186,11 @@ try {
   await send('DOM.enable');
   const document=await send('DOM.getDocument');
   const nodeId=document.root.nodeId;
-  for(const selector of ['h1','.desk-project-link','#projects','#featuredProjects article','#experience','#contact']){
+  for(const selector of ['h1','.desk-project-link','#projects','#featuredProjects article','.lagrange-curve','#experience','#contact']){
     const match=await send('DOM.querySelector',{nodeId,selector});
     assert.ok(match.nodeId,'Static fallback missing '+selector);
   }
-  console.log('IMMERSIVE PASS: desktop camera, public project scene, reverse scroll, reduced motion, 390px touch camera, paper, both public project image scenes, mobile reduced-motion, stable toolbar resize 390px/820px, fast swipe and reverse fold, no-JS content');
+  console.log('IMMERSIVE PASS: desktop camera, public project scene, reverse scroll, reduced motion, 390px touch camera, paper, Leo screenshot, Lagrange knots and reversible curve, mobile reduced-motion, stable toolbar resize 390px/820px, fast swipe and reverse fold, no-JS content');
 } finally {
   ws?.close();
   browser.kill('SIGKILL');

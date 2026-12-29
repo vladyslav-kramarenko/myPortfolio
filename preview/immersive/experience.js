@@ -45,7 +45,7 @@ const resetProperties=(element,keys)=>keys.forEach(key=>element?.style.removePro
 let observer;
 function clearArt(art) {
   art.classList.remove('immersive-flow-active');
-  resetProperties(art,['--chart-scale','--chart-opacity','--image-offset','--image-scale']);
+  resetProperties(art,['--chart-scale','--chart-opacity','--image-offset','--image-scale','--lagrange-progress','--lagrange-curve-offset']);
 }
 function update(){
   frame=0;
@@ -74,6 +74,12 @@ function update(){
       art.style.setProperty('--chart-scale',(.2+.8*smooth).toFixed(3));
       art.style.setProperty('--chart-opacity',(.6+.4*smooth).toFixed(3));
     }
+    if(art.classList.contains('art-lagrange')){
+      // Reveal the four knots first, then trace the actual interpolation curve.
+      // Progress uses the stable layout viewport so mobile toolbar changes cannot restart it.
+      art.style.setProperty('--lagrange-progress',clamp(progress/.36).toFixed(3));
+      art.style.setProperty('--lagrange-curve-offset',(1-ease(clamp((progress-.30)/.70))).toFixed(3));
+    }
     if(art.classList.contains('art-live')){
       art.style.setProperty('--image-scale',(1.035+.07*smooth).toFixed(3));
       art.style.setProperty('--image-offset',`${(smooth-.5)*10}px`);
@@ -95,7 +101,7 @@ function bindArts(){
   if(!projects)return;
   for(const art of arts){observer?.unobserve(art);clearArt(art)}
   visibleArts.clear();
-  arts=[...projects.querySelectorAll('.art-data,.art-rag,.art-live')];
+  arts=[...projects.querySelectorAll('.art-data,.art-rag,.art-live,.art-lagrange')];
   if(observer)for(const art of arts)observer.observe(art);
   else for(const art of arts)visibleArts.add(art);
   schedule();
