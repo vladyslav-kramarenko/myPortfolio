@@ -178,20 +178,6 @@ body .industry-scene {position:relative;display:block;width:100%;max-width:184px
 .industry-siding .siding-window {left:34%;top:47%;width:18%;height:24%;border:2px solid #f2ead4;background:linear-gradient(90deg,transparent 46%,#f2ead4 46% 54%,transparent 54%),linear-gradient(#668c93 47%,#f2ead4 47% 55%,#86a1a0 55%)}
 .industry-siding .siding-door {left:58%;top:54%;width:11%;height:32%;background:#826c51;border:2px solid #e8dfc2}
 
-.industry-resort {background:linear-gradient(#c5ded4 0 42%,#90b7ad 42% 56%,#d9c9a2 56%)}
-.industry-resort .resort-sea {left:0;right:0;bottom:32%;height:23%;background:repeating-linear-gradient(0deg,#7fa8a5 0 4px,#a3c6be 4px 5px)}
-.industry-resort .resort-hotel {left:17%;top:22%;width:52%;height:52%;border:1px solid #897d67;background:repeating-linear-gradient(0deg,#e9d7b3 0 4px,#628b8a 4px 13px,#dfcfaa 13px 17px);clip-path:inset(calc((1 - var(--industry-progress))*70%) 0 0)}
-.industry-resort .resort-terrace {left:12%;bottom:22%;width:64%;height:9%;background:#f3dfb4;border-bottom:2px solid #be9f73}
-.industry-resort .resort-pool {left:15%;bottom:6%;width:62%;height:21%;background:linear-gradient(#a2d5cd,#5e9696);border:2px solid #f3e3be;transform:skewX(-20deg);clip-path:inset(0 calc((1 - var(--industry-progress))*95%) 0 0)}
-.industry-resort .resort-palm {left:79%;bottom:16%;width:3%;height:48%;background:#94724e;transform:rotate(10deg);transform-origin:bottom}
-.industry-resort .resort-palm::before {content:"";position:absolute;left:-270%;top:-18%;width:670%;height:46%;background:#668c65;clip-path:polygon(50% 40%,0 0,34% 0,50% 25%,65% 0,100% 8%,64% 45%,100% 76%,68% 70%,53% 50%,22% 100%,30% 58%,0 58%)}
-.industry-resort .resort-sun {right:10%;top:10%;width:10%;aspect-ratio:1;border-radius:50%;background:#e8be72}
-.industry-building {background:linear-gradient(#c8d9d3,#e5dfc4)}
-.industry-building .build-tower {left:15%;bottom:14%;width:44%;height:65%;background:#bfb7a3;border:1px solid #968f79}
-.industry-building .build-floors {left:15%;bottom:14%;width:44%;height:65%;background:repeating-linear-gradient(0deg,#6f8a8c 0 8px,#d6cfba 8px 12px);border-inline:3px solid #d6cfba;clip-path:inset(calc((1 - var(--industry-progress))*100%) 0 0)}
-.industry-building .build-crane {left:42%;top:11%;width:44%;height:75%;background:repeating-linear-gradient(135deg,#ac8046 0 3px,#e4c483 3px 6px);clip-path:polygon(0 0,100% 0,100% 9%,75% 9%,75% 100%,64% 100%,64% 9%,0 9%)}
-.industry-building .build-hook {left:49%;top:16%;height:calc(14% + var(--industry-progress)*26%);border-left:1px solid #655a44}
-.industry-building .build-hook::after {content:"";position:absolute;bottom:-4px;left:-1px;width:5px;height:5px;border:1px solid #655a44;border-top:0;border-radius:0 0 4px 4px}
 .industry-cat .cat-bag {left:17%;bottom:14%;width:35%;height:72%;background:linear-gradient(#d0b28a 15%,#efe3c7 15% 42%,#8fa27c 42% 75%,#e8dcc1 75%);border:1px solid #928466;border-radius:5px 5px 3px 3px}
 .industry-cat .cat-bag::after {content:"";position:absolute;width:42%;height:31%;left:29%;top:43%;background:#f3ebd3;clip-path:polygon(0 0,35% 22%,65% 22%,100% 0,100% 70%,75% 100%,25% 100%,0 70%)}
 .industry-cat .cat-tray {left:54%;bottom:14%;width:35%;height:25%;background:#537e77;border-radius:6px 6px 12px 12px;border:1px solid #435e57}
@@ -224,4 +210,38 @@ body #background .business-file .industry-label {margin:0 0 8px}
 @media(prefers-reduced-motion:reduce){
  body #experience .timeline::after {transform:scaleY(1)}
  body .industry-scene {--industry-progress:1!important}
+}
+
+/* Real official project photography. The source archive is not a claim of personal construction work. */
+body #experience .experience-file:has(.industry-photo) {grid-template-columns:minmax(180px,240px) minmax(0,1fr)}
+body #experience .industry-photo {margin:0;width:100%;min-width:0}
+body #experience .industry-photo .industry-scene {aspect-ratio:16 / 9;width:100%;max-width:none;background:#d3c9b1;border-color:#c9bda5;border-radius:4px;isolation:isolate}
+body #experience .industry-photo figcaption {display:grid;gap:2px;margin:7px 0 0;line-height:1.35}
+body #experience .industry-photo figcaption a {font-weight:750;font-size:13px;color:#255b55;text-decoration:underline;text-underline-offset:3px}
+body #experience .industry-photo figcaption span {font-size:10px;color:#635d51}
+.desire-frame {position:absolute;inset:0;opacity:clamp(0,calc(var(--industry-progress,1)*3 - var(--step)),1)}
+.desire-frame:first-child {opacity:1}
+.desire-frame img {display:block;width:100%;height:100%;object-fit:cover}
+.desire-frame time {position:absolute;left:6px;bottom:6px;padding:3px 6px;border-radius:3px;color:#fff;background:#222b29d9;font-size:10px;font-weight:700;line-height:1.3;white-space:nowrap}
+.prolisok-orbit .orbit-sheet {position:absolute;top:0;left:0;display:block;width:500%;max-width:none;height:100%;object-fit:fill;opacity:0;transform:translateX(var(--orbit-x,0%));pointer-events:none}
+.prolisok-orbit[data-orbit-sheet="0"] .orbit-sheet[data-sheet="0"] {opacity:1}
+.prolisok-orbit[data-orbit-sheet="1"] .orbit-sheet[data-sheet="1"] {opacity:1}
+.prolisok-orbit[data-orbit-sheet="2"] .orbit-sheet[data-sheet="2"] {opacity:1}
+.prolisok-orbit[data-orbit-sheet="3"] .orbit-sheet[data-sheet="3"] {opacity:1}
+.prolisok-orbit[data-orbit-sheet="4"] .orbit-sheet[data-sheet="4"] {opacity:1}
+.prolisok-orbit[data-orbit-sheet="5"] .orbit-sheet[data-sheet="5"] {opacity:1}
+.prolisok-orbit[data-orbit-sheet="6"] .orbit-sheet[data-sheet="6"] {opacity:1}
+@media(max-width:900px) and (min-width:701px){
+ body #experience .experience-file:has(.industry-photo) {grid-template-columns:minmax(160px,210px) minmax(0,1fr)}
+}
+@media(max-width:700px){
+ body #experience .file-meta:has(.industry-photo) {grid-template-columns:minmax(0,1fr);gap:8px}
+ body #experience .file-meta:has(.industry-photo) .industry-label {grid-column:1;grid-row:3}
+ body #experience .industry-photo {grid-column:1;grid-row:2}
+ body #experience .industry-photo .industry-scene {display:block}
+ body #experience .industry-photo figcaption {grid-template-columns:minmax(0,1fr) auto;align-items:center}
+}
+@media(prefers-reduced-motion:reduce){
+ .prolisok-orbit .orbit-sheet {transform:none!important;opacity:0!important}
+ .prolisok-orbit .orbit-sheet[data-sheet="0"] {opacity:1!important}
 }

@@ -6,6 +6,8 @@ const bridge = document.querySelector('.desk-paper-bridge');
 const projects = document.getElementById('featuredProjects');
 const archive = document.querySelector('#experience .timeline');
 const industries = [...document.querySelectorAll('.industry-scene')];
+const orbit = document.querySelector('.prolisok-orbit');
+const orbitSheets = [...(orbit?.querySelectorAll('.orbit-sheet')||[])];
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
 const desktop = matchMedia('(min-width: 981px)');
 const finePointer = matchMedia('(pointer: fine) and (hover: hover)');
@@ -73,7 +75,18 @@ function update(){
   }
   for(const industry of industries){
     const rect=industry.getBoundingClientRect();
-    industry.style.setProperty('--industry-progress',ease(clamp((viewport*.92-rect.top)/Math.max(1,viewport*.5))).toFixed(3));
+    const progress=ease(clamp((viewport*.92-rect.top)/Math.max(1,viewport*.5)));
+    industry.style.setProperty('--industry-progress',progress.toFixed(3));
+    if(industry===orbit){
+      // The 35 original aerial frames are packed in seven lazy-loaded five-frame strips.
+      // Skip updates until the requested strip is decoded; retain the last visible frame.
+      const index=Math.round(progress*34), sheet=Math.floor(index/5);
+      if(orbitSheets[sheet]?.complete&&orbitSheets[sheet].naturalWidth){
+        orbit.dataset.orbitFrame=String(index);
+        orbit.dataset.orbitSheet=String(sheet);
+        orbit.style.setProperty('--orbit-x',(-20*(index%5))+'%');
+      }
+    }
   }
   for(const art of visibleArts){
     if(!art.isConnected)continue;
@@ -130,6 +143,7 @@ function configure(){
     lastPaper=-1;
     resetProperties(archive,['--archive-progress']);
     for(const industry of industries)resetProperties(industry,['--industry-progress']);
+    if(orbit){orbit.dataset.orbitFrame='0';orbit.dataset.orbitSheet='0';resetProperties(orbit,['--orbit-x'])}
   }
   bindArts();
   schedule();
@@ -158,6 +172,7 @@ if(projects){
   const mutations=new MutationObserver(bindArts);
   mutations.observe(projects,{childList:true});
 }
+for(const sheet of orbitSheets)sheet.addEventListener('load',schedule,{once:true});
 addEventListener('scroll',schedule,{passive:true});
 addEventListener('resize',schedule,{passive:true});
 // Some Android browsers also resize the visual viewport without firing window.resize.

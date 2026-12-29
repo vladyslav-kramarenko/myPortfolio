@@ -102,6 +102,22 @@ try {
       await evaluate(`window.scrollTo({top:${Math.round(top-viewport*.78)},behavior:'instant'})`);
       await until(`parseFloat(document.querySelectorAll('.industry-scene')[${i}].style.getPropertyValue('--industry-progress'))<1`,'Industry scroll did not reverse '+i);
     }
+    const orbitTop=await evaluate("document.querySelector('.prolisok-orbit').getBoundingClientRect().top+scrollY");
+    await evaluate(`window.scrollTo({top:${Math.round(orbitTop-viewport*.92)},behavior:'instant'})`);
+    await until("Array.from(document.querySelectorAll('.orbit-sheet')).every(i=>i.complete&&i.naturalWidth===2000&&i.naturalHeight===225)",'Original orbit strips not loaded');
+    await until("Number(document.querySelector('.prolisok-orbit').dataset.orbitFrame)===0",'Orbit start frame not shown');
+    await evaluate(`window.scrollTo({top:${Math.round(orbitTop-viewport*.67)},behavior:'instant'})`);
+    await until("Number(document.querySelector('.prolisok-orbit').dataset.orbitFrame)>10 && Number(document.querySelector('.prolisok-orbit').dataset.orbitFrame)<24",'Orbit does not advance with scroll');
+    await evaluate(`window.scrollTo({top:${Math.round(orbitTop-viewport*.35)},behavior:'instant'})`);
+    await until("Number(document.querySelector('.prolisok-orbit').dataset.orbitFrame)===34",'Orbit final frame not shown');
+    await evaluate(`window.scrollTo({top:${Math.round(orbitTop-viewport*.67)},behavior:'instant'})`);
+    await until("Number(document.querySelector('.prolisok-orbit').dataset.orbitFrame)<24",'Orbit does not reverse');
+    const desireTop=await evaluate("document.querySelector('.desire-progress').getBoundingClientRect().top+scrollY");
+    await evaluate(`window.scrollTo({top:${Math.round(desireTop-viewport*.35)},behavior:'instant'})`);
+    await until("Array.from(document.querySelectorAll('.desire-frame img')).every(i=>i.complete&&i.naturalWidth===480&&i.naturalHeight===270)",'Authentic Desire photos not loaded');
+    await until("getComputedStyle(document.querySelector('.desire-frame:last-child')).opacity==='1'",'Final Desire photo not shown');
+    await evaluate(`window.scrollTo({top:${Math.round(desireTop-viewport*.92)},behavior:'instant'})`);
+    await until("getComputedStyle(document.querySelector('.desire-frame:last-child')).opacity==='0'",'Desire photo does not reverse');
     assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'Industry dossier horizontal overflow');
     assert.ok(await evaluate("Array.from(document.querySelectorAll('.file-identity h3,.time-info .jobname')).every(e=>getComputedStyle(e).opacity==='1'&&e.getBoundingClientRect().height>0)"),'Employer text must remain readable');
   }
@@ -186,6 +202,8 @@ try {
   assert.equal(await evaluate("parseFloat(getComputedStyle(document.querySelector('.lagrange-curve')).strokeDashoffset)"),0,'Reduced-motion plot must show full curve');
   assert.equal(await evaluate("Number(getComputedStyle(document.querySelector('.leo-shot-drive')).opacity)"),0,'Reduced-motion Leo must show static welcome');
   assert.ok(await evaluate("Array.from(document.querySelectorAll('.industry-scene')).every(e=>getComputedStyle(e).getPropertyValue('--industry-progress').trim()==='1')"),'Reduced-motion industry scenes must be complete');
+  assert.equal(await evaluate("document.querySelector('.prolisok-orbit').dataset.orbitFrame"),'0');
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.desire-frame:last-child')).opacity"),'1');
   // Reproduce an Android Chrome toolbar collapse/expansion at a constant layout width.
   // Cover both normal phone and "desktop site" (wide CSS viewport) modes.
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
