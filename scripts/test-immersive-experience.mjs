@@ -122,6 +122,16 @@ try {
     await until("Number(document.querySelector('.justcat-preview').dataset.videoFrame)===39",'Just Cat final frame not shown');
     await evaluate(`window.scrollTo({top:${Math.round(catTop-viewport*.67)},behavior:'instant'})`);
     await until("Number(document.querySelector('.justcat-preview').dataset.videoFrame)<28",'Just Cat does not reverse');
+    const ecoTop=await evaluate("document.querySelector('.ecofuel-preview').getBoundingClientRect().top+scrollY");
+    await evaluate(`window.scrollTo({top:${Math.round(ecoTop-viewport*.92)},behavior:'instant'})`);
+    await until("document.querySelectorAll('.ecofuel-frame').length===3&&Array.from(document.querySelectorAll('.ecofuel-frame')).every(i=>i.complete&&i.naturalWidth===202&&i.naturalHeight===360)",'Ecofuel original preview stills not loaded');
+    await until("getComputedStyle(document.querySelector('.ecofuel-frame:last-child')).opacity==='0'",'Ecofuel first still missing');
+    await evaluate(`window.scrollTo({top:${Math.round(ecoTop-viewport*.54)},behavior:'instant'})`);
+    await until("Number(getComputedStyle(document.querySelector('.ecofuel-frame:last-child')).opacity)>0&&Number(getComputedStyle(document.querySelector('.ecofuel-frame:last-child')).opacity)<1",'Ecofuel dissolve missing');
+    await evaluate(`window.scrollTo({top:${Math.round(ecoTop-viewport*.35)},behavior:'instant'})`);
+    await until("getComputedStyle(document.querySelector('.ecofuel-frame:last-child')).opacity==='1'",'Ecofuel final still missing');
+    await evaluate(`window.scrollTo({top:${Math.round(ecoTop-viewport*.92)},behavior:'instant'})`);
+    await until("getComputedStyle(document.querySelector('.ecofuel-frame:last-child')).opacity==='0'",'Ecofuel dissolve does not reverse');
     const desireTop=await evaluate("document.querySelector('.desire-progress').getBoundingClientRect().top+scrollY");
     await evaluate(`window.scrollTo({top:${Math.round(desireTop-viewport*.35)},behavior:'instant'})`);
     await until("Array.from(document.querySelectorAll('.desire-frame img')).every(i=>i.complete&&i.naturalWidth===480&&i.naturalHeight===270)",'Authentic Desire photos not loaded');
@@ -215,6 +225,7 @@ try {
   assert.ok(await evaluate("Array.from(document.querySelectorAll('.industry-scene')).every(e=>getComputedStyle(e).getPropertyValue('--industry-progress').trim()==='1')"),'Reduced-motion industry scenes must be complete');
   assert.equal(await evaluate("document.querySelector('.prolisok-orbit').dataset.orbitFrame"),'0');
   assert.equal(await evaluate("document.querySelector('.justcat-preview').dataset.videoFrame"),'0');
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.ecofuel-frame:last-child')).opacity"),'0');
   assert.equal(await evaluate("getComputedStyle(document.querySelector('.justcat-strip[data-sheet=\"0\"]')).opacity"),'1');
   assert.equal(await evaluate("getComputedStyle(document.querySelector('.desire-frame:last-child')).opacity"),'1');
   // Reproduce an Android Chrome toolbar collapse/expansion at a constant layout width.
@@ -250,7 +261,7 @@ try {
   await send('DOM.enable');
   const document=await send('DOM.getDocument');
   const nodeId=document.root.nodeId;
-  for(const selector of ['h1','.desk-project-link','#projects','#featuredProjects article','.lagrange-curve','.leo-film-strip[data-sheet="0"]','#experience','.industry-siding','.industry-resort','.industry-building','.justcat-preview','.justcat-strip[data-sheet="0"]','.industry-fuel','#contact']){
+  for(const selector of ['h1','.desk-project-link','#projects','#featuredProjects article','.lagrange-curve','.leo-film-strip[data-sheet="0"]','#experience','.industry-siding','.industry-resort','.industry-building','.justcat-preview','.justcat-strip[data-sheet="0"]','.ecofuel-preview','.ecofuel-frame:first-child','#contact']){
     const match=await send('DOM.querySelector',{nodeId,selector});
     assert.ok(match.nodeId,'Static fallback missing '+selector);
   }

@@ -65,5 +65,17 @@
   "justcat": {
     "source": "Owner-provided product illustration video (Gemini-generated, filename gemini_generated_video_85602227.mp4).",
     "note": "Illustrative brand visualization, not archival footage. First approximately 6.7 seconds sampled at 6 fps, 40 frames in source order, resized to 252×448 without crop. Eight five-frame WebP strips with no audio. No original MP4 published."
+  },
+  "ecofuel": {
+    "page": "https://www.youtube.com/watch?v=akPOl4obzo0",
+    "title": "Линия гранулирования 1т/час. Харьков",
+    "channel": "Екофьюэл Трейд",
+    "source": "Owner confirmed this is their production line. YouTube video playback did not load; three original numbered HQ preview stills were available, not continuous video frames.",
+    "frames": [
+      "https://i.ytimg.com/vi/akPOl4obzo0/hq1.jpg",
+      "https://i.ytimg.com/vi/akPOl4obzo0/hq2.jpg",
+      "https://i.ytimg.com/vi/akPOl4obzo0/hq3.jpg"
+    ],
+    "layout": "Crop only 480×360 preview stills to central 202×360 portrait image (remove black bars), WebP. Scroll-driven dissolve; static first image without motion. No audio or video stream published."
   }
 }
