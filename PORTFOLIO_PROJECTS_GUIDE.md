@@ -27,6 +27,7 @@ A static default is kept in `preview/index.html` using `data-featured="true"` wh
 | `fleet-integration` | ZHYTLOBUD-2 | Transport and production workflows | Self-reported role in coordinating team, not claiming personal code authorship | No |
 | `proj-006` | Independent | Local RAG Support Bot | Public repository `vladyslav-kramarenko/support-bot-rag` | Yes |
 | `leo-racer` | Independent | Leo Racer | Public repository `vladyslav-kramarenko/leo-racer` | Yes |
+| `bigmoment` | Independent | BigMoment event countdown | [Live app](https://bigmoment.app/) | No |
 | `numerical-methods` | Independent | Numerical Methods laboratory | Public repository `vladyslav-kramarenko/CMVI` | No |
 | `asana-tracker` | Independent | Asana activity tracker | Public repository `vladyslav-kramarenko/asana-tracker` | No |
 
