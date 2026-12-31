@@ -1,0 +1,23 @@
+name: Production SEO smoke
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-production-seo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check deployed sitemap, robots and canonical routes
+        run: |
+          for attempt in 1 2 3; do
+            if node scripts/test-live-seo.mjs; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then sleep 25; fi
+          done
+          exit 1

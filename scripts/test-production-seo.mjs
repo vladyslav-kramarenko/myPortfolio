@@ -9,6 +9,7 @@ const urls=[
   ['projects/teus-website.html','/projects/teus-website'],
   ['projects/production-workflow-integration.html','/projects/production-workflow-integration'],
   ['projects/lagrange-interpolation.html','/projects/lagrange-interpolation'],
+  ['projects/numerical-methods.html','/projects/numerical-methods'],
   ['archive.html','/archive'],
   ['portfolio.html','/portfolio'],
   ['projects/operational-reporting.html','/projects/operational-reporting']
@@ -28,4 +29,6 @@ for(const [file,route] of urls){
       'Internal link uses old .html URL in '+file+': '+href);
   }
 }
-console.log('PRODUCTION SEO PASS: 8 canonical URLs, clean navigation and sitemap agree with Workers routing');
+const actualUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+assert.deepEqual(actualUrls.sort(), urls.map(([,route]) => origin + route).sort(), 'Sitemap must contain exactly the canonical production routes');
+console.log('PRODUCTION SEO PASS: ' + urls.length + ' canonical URLs, clean navigation and sitemap agree with Workers routing');
