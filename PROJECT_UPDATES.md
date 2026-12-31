@@ -31,3 +31,5 @@ Operational reporting: publicly described ServiceMinder data integration, BigQue
 | Review date | Project | Evidence change | Public update |
 | --- | --- | --- | --- |
 | 2026-12-01 | Operational reporting integration | No new verified outcomes | High-level case page; illustrations labeled; no fabricated results |
+
+| 2026-12-31 | BigMoment | Live event countdown verified at https://bigmoment.app/new-year/canada/vancouver/ | Project library, homepage workbench and independent project entry; actual browser screenshot captured Dec 31, 2026 (English, Vancouver, countdown to 2027). No usage claims. |
